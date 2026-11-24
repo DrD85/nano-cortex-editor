@@ -3418,6 +3418,11 @@
         amps.src = 'img/amalgam/index.js';
         amps.onload = () => render();
         document.head.appendChild(amps);
+        // ... and an own build's presets for the effect info (img/neural-presets.js, private too: it sets
+        // window.NEURAL_FX_PRESETS, see fxNeuralOf). The public editor has neither file nor group.
+        const presets = document.createElement('script');
+        presets.src = 'img/neural-presets.js';
+        document.head.appendChild(presets);
       };
       probe.src = Object.values(MODEL_IMAGES)[0];
     }
@@ -3504,7 +3509,7 @@
     const $ = id => document.getElementById(id);
 
     // Shown in the header. mac-app/build.sh checks that it matches mac-app/package.json.
-    const EDITOR_VERSION = '1.19.1';
+    const EDITOR_VERSION = '1.19.2';
     const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const CMD_KEY = IS_MAC ? '⌘' : 'Ctrl+';
     $('editorVersion').textContent = 'v' + EDITOR_VERSION;
@@ -12810,16 +12815,22 @@ function parseSelectedCaptureState(payload) {
     };
     const fxStartText = (block, start) => fxStartParams(block, start).map(({ param, value }) =>
       param.name + ' ' + paramDisplayValue(Object.assign({}, param, { value }))).join(' · ');
-    function applyFxStart(blockKey, index, players = false) {
+    // A third group for an own build: presets by the model's full name, in the form of a starting point -
+    // { 'Green 808': [{ name, values: { Overdrive: 0, Tone: 5, Level: 100 }, show: ['Overdrive', ...] }] }; `values` has
+    // every control (Apply sets them all), `show` the ones the card names (what differs from the model's default).
+    // The data is private (img/neural-presets.js, written by the controller project's tools/gen_neural.py).
+    const fxNeuralOf = model => (window.NEURAL_FX_PRESETS && window.NEURAL_FX_PRESETS[model]) || [];
+    function applyFxStart(blockKey, index, players = false) {   // players: false = starting point, true = player's sound, 'neural' = the third group
       const block = state.blocks[blockKey], info = block && fxInfoOf(block.model);
-      const start = players ? block && fxArtistsOf(block.model)[index] : info && info.starts && info.starts[index];
+      const start = players === 'neural' ? block && fxNeuralOf(block.model)[index]
+        : players ? block && fxArtistsOf(block.model)[index] : info && info.starts && info.starts[index];
       if (!start) return;
       const list = fxStartParams(block, start);
       list.forEach(({ param, value }) => { param.value = value; });
       block.fxPresetActive = -1;
       render();
       list.forEach(({ param }) => setFXParam(blockKey, param));
-      log(block.title + (players ? ': player\'s sound "' : ': starting point "') + start.name + '"');
+      log(block.title + (players === 'neural' ? ': Neural DSP preset "' : players ? ': player\'s sound "' : ': starting point "') + start.name + '"');
       fillFxInfoDialog();
     }
 
@@ -13582,14 +13593,15 @@ function parseSelectedCaptureState(payload) {
       const blockKey = fxInfo.dialogKey, block = blockKey && state.blocks[blockKey], info = block && fxInfoOf(block.model);
       if (!info) return;
       const picture = document.documentElement.classList.contains('pedal-pictures') && MODEL_IMAGES[block.model];
-      const original = info.basedOn || info.like, players = fxArtistsOf(block.model);
+      const original = info.basedOn || info.like, players = fxArtistsOf(block.model), neural = fxNeuralOf(block.model);
       const cards = (caption, list, mark) => (list && list.length ? '<div class="fxi-cap">' + caption + '</div><div class="fxi-starts">' +
         list.map((st, i) => {
           const on = fxStartIsOn(block, st);
           return '<div class="fxi-start' + (on ? ' on' : '') + '"><b>' + escapeHTML(st.name) + '</b>' +
             '<button data-i="' + i + '"' + mark + ' title="' + (on ? 'These are the current settings' : 'Set these values on the Nano (Orig on the card goes back)') + '">' +
             (on ? 'Applied' : 'Apply') + '</button>' +
-            '<span class="vals">' + escapeHTML(fxStartText(block, st)) + '</span>' +
+            '<span class="vals">' + escapeHTML(fxStartText(block, st.show ? { values: Object.fromEntries(st.show.map(n => [n, st.values[n]])) } : st)) +
+              (st.show && st.show.length < Object.keys(st.values).length ? (st.show.length ? ' · …' : 'As the model starts') : '') + '</span>' +
             (st.why ? '<span class="why">' + escapeHTML(st.why) + '</span>' : '') + '</div>';
         }).join('') + '</div>' : '');
       $('fxiBody').innerHTML = '<div class="fxi-cols"><div>' +
@@ -13600,18 +13612,21 @@ function parseSelectedCaptureState(payload) {
           (info.heard ? '<div class="fxi-cap">Heard on</div><p class="fxi-heard">' + escapeHTML(info.heard) + '</p>' : '') +
         '</div><div>' +
           cards('Starting points', info.starts, '') + cards('Players\' sounds', players, ' data-players="1"') +
+          cards('Neural DSP presets', neural, ' data-neural="1"') +
           (info.tips && info.tips.length ? '<div class="fxi-cap">On the Nano</div><ul class="fxi-tips">' +
             info.tips.map(t => '<li>' + escapeHTML(t) + '</li>').join('') + '</ul>' : '') +
         '</div></div>' +
         (original || info.starts ? '<div class="fxi-foot">' + escapeHTML(info.basedOn ? FX_INFO_FOOT_OWN : FX_LIKE_FOOT) +
-          (players.length ? '<br>' + escapeHTML(FX_ARTIST_FOOT) : '') + '</div>' : '');
+          (players.length ? '<br>' + escapeHTML(FX_ARTIST_FOOT) : '') +
+          (neural.length ? '<br>Neural DSP presets: the factory presets of the same model, read off a Quad Cortex. The line names what differs from the model\'s default; Apply sets every control.' : '') +
+          '</div>' : '');
     }
     $('fxiClose').addEventListener('click', closeFxInfoDialog);
     $('fxiFocus').addEventListener('click', () => { const key = fxInfo.dialogKey; closeFxInfoDialog(); openFocusView(key); });
     $('fxInfoOverlay').addEventListener('click', e => { if (e.target === $('fxInfoOverlay')) closeFxInfoDialog(); });
     $('fxiBody').addEventListener('click', e => {
       const b = e.target.closest('.fxi-start button');
-      if (b && fxInfo.dialogKey) applyFxStart(fxInfo.dialogKey, Number(b.dataset.i), !!b.dataset.players);
+      if (b && fxInfo.dialogKey) applyFxStart(fxInfo.dialogKey, Number(b.dataset.i), b.dataset.neural ? 'neural' : !!b.dataset.players);
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fxInfoOverlay').hidden) closeFxInfoDialog(); });
 
