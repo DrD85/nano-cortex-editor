@@ -2958,38 +2958,80 @@
         'Bass': [-18, 6, 0.1, 'dB', 1], 'Treble': [-18, 6, 0.1, 'dB', 1], 'Ducking': [0, 100, 1, '%', 0], 'Modulation': PERCENT },
       'Shimmer': { 'Mix': PERCENT, 'Decay': [4, 20, 0.1, 's', 1], 'Brightness': PERCENT, 'Feedback': PERCENT, 'Pitch': SEMITONES,
         'Pre Delay': [1, 200, 1, 'ms', 0], 'Damping': PERCENT, 'High Pass': [20, 800, 1, 'Hz', 0], 'Rand Pitch': [2, 33, 1, 'Cent', 0],
-        'Mod Speed': [0.1, 5, 0.01, 'Hz', 2], 'Mod Depth': PERCENT }
+        'Mod Speed': [0.1, 5, 0.01, 'Hz', 2], 'Mod Depth': PERCENT },
+
+      // The models from before 2.3.0: the controls whose range the name rules below (inferParamMeta) got wrong - the
+      // Quad Cortex's definitions too (its ModelRepo.xml, same model id). The Nano's 0-1 of a control is the QC's: on
+      // 2026-11-27 the Nano's own defaults of 24 models, read fresh after a model change, came out as the QC defaults'
+      // 0-1 on every one of 202 controls (Room's Pre Delay 0.2498 = 10 ms of 0.1-100 ms at skew 0.6; shown linearly
+      // over 1-100 ms it read 25.7 ms). Their skews are in PARAM_SKEW. Controls not listed here were the QC's already.
+      'Chief OD1': { 'Level': [0, 10, 0.1, '', 1] },
+      'Green 808': { 'Level': [0, 10, 0.1, '', 1] },
+      'Microtubes B3K': { 'Level': [0, 10, 0.1, '', 1] },
+      'Graphic 9': { 'HPF': [19, 500, 1, 'Hz', 0], 'LPF': [1000, 20001, 1, 'Hz', 0], 'Output': [-20, 20, 0.1, 'dB', 1] },
+      'Low-High Cut': { 'Output': [-20, 20, 0.1, 'dB', 1] },
+      'Parametric 3': { 'Output': [-20, 20, 0.1, 'dB', 1] },
+      'Utility Gate': { 'Attack': [0.5, 1000, 0.1, 'ms', 1] },
+      'Envelope Filter': { 'Sens': [0, 54, 0.1, 'dB', 1], 'Attack': [10, 1000, 1, 'ms', 0], 'Decay': [10, 1000, 1, 'ms', 0],
+        'Level': [-60, 12, 0.1, 'dB', 1], 'Freq': [20, 10000, 1, 'Hz', 0], 'Freq Depth': [-10000, 10000, 1, 'Hz', 0] },
+      'Love Meat': { 'Attack': [0, 10, 0.1, '', 1], 'Level': [-60, 12, 0.1, 'dB', 1] },
+      'Legendary 87 (M)': { 'Attack': [0.016, 0.8, 0.001, 'ms', 3], 'Release': [0.056, 1.1, 0.001, 's', 3] },
+      'Legendary 87 (ST)': { 'Attack': [0.016, 0.8, 0.001, 'ms', 3], 'Release': [0.056, 1.1, 0.001, 's', 3] },
+      'Solid State Comp (M)': { 'Threshold': [-48, 0, 0.1, 'dB', 1] },
+      'Solid State Comp (ST)': { 'Threshold': [-48, 0, 0.1, 'dB', 1] },
+      'VCA Comp (M)': { 'Attack': [5, 250, 0.01, 'ms', 2] },
+      'VCA Comp (ST)': { 'Attack': [5, 250, 0.01, 'ms', 2] },
+      // (the QC's Pitch Shifter: Semitones +-24 - not yet checked by ear: Semitones at 0.75 must be an octave up)
+      'Transpose': { 'Semitones': SEMITONES },
+      'MX Flanger': { 'Manual': PERCENT, 'Regen': PERCENT },
+      'Tremolo': { 'Duty Cycle': [-100, 100, 0.1, '%', 1] },
+      'Analog Delay': { 'Drive': [0, 100, 1, '%', 0] },
+      'Circular Delay': { 'Feedback': [0, 95, 0.1, '%', 1], 'High Pass': [20, 13000, 1, 'Hz', 0], 'Low Pass': [170, 20000, 1, 'Hz', 0],
+        'Mod Rate': [0.01, 10, 0.01, 'Hz', 2] },
+      'Digital Delay (ST)': { 'Dyn Depth': [0, 60, 0.1, 'dB', 1] },
+      'Dual Delay': { 'Dyn Depth': [0, 60, 0.1, 'dB', 1] },
+      'Dual Reverse Delay': { 'Trig Threshold': [-40, 0, 0.1, 'dB', 1], 'Dyn Depth': [0, 60, 0.1, 'dB', 1], 'Low Pass': [1000, 20000, 1, 'Hz', 0] },
+      'Tape Delay': { 'Wow': [0, 100, 1, '%', 0], 'Flutter': [0, 100, 1, '%', 0] },
+      'Mind Hall': { 'Decay': PERCENT, 'Pre Delay': [1, 200, 0.1, 'ms', 1] },
+      'Room': { 'Pre Delay': [0.1, 100, 0.1, 'ms', 1] }
     };
 
     // Many controls are not linear - frequencies and times above all. The Nano's value (0-1) is the share of the
     // range to the power of a skew: value 0-1 = ((value - min) / (max - min)) ^ skew. The skews are the Quad Cortex's
     // for the same model and parameter where name and range are the same; ten defaults read from a Nano confirmed
     // them (a high pass at 200 Hz is 0.470 of 30-800 Hz with skew 0.5, not 0.22). Shown linearly - as before 1.14 -
-    // such a high pass read 394 Hz. Parameters that are not listed here are taken as linear.
+    // such a high pass read 394 Hz. Parameters that are not listed here are taken as linear. Since 2026-11-27 every
+    // control of the older models has the QC's skew (with MODEL_PARAM_META's ranges); the QC's "LOG_SKEW" is 0.3 (the
+    // Nano's Envelope Filter defaults: Freq 50 Hz of 20-10000 Hz = 0.1751, Reso 8 of 1-10 = 0.9274).
     const PARAM_SKEW = {
+      "Graphic 9": { "HPF": 0.6, "LPF": 0.6 },
       "Low-High Cut": { "HPF Freq": 0.3, "LPF Freq": 0.3 },
-      "Utility Gate": { "Threshold": 0.6, "Hold": 0.6, "Release": 0.6, "Range": 0.6 },
+      "Parametric 3": { "1 Freq": 0.3, "2 Freq": 0.3, "3 Freq": 0.3 },
+      "Utility Gate": { "Threshold": 0.6, "Attack": 0.6, "Hold": 0.6, "Release": 0.6, "Range": 0.6 },
+      "Envelope Filter": { "Level": 3.8018, "Freq": 0.3, "Reso": 0.3 },
+      "Love Meat": { "Level": 3.8018 },
       "Legendary 87 (M)": { "Attack": 0.6, "Release": 0.6 },
       "Opto Comp (M)": { "Ratio": 0.6, "Attack": 0.6, "Release": 0.6 },
       "Solid State Comp (M)": { "Attack": 0.6, "Release": 0.6 },
-      "VCA Comp (M)": { "Ratio": 0.6, "Release": 0.6 },
+      "VCA Comp (M)": { "Ratio": 0.6, "Attack": 0.6, "Release": 0.6 },
       "Legendary 87 (ST)": { "Attack": 0.6, "Release": 0.6 },
       "Opto Comp (ST)": { "Ratio": 0.6, "Attack": 0.6, "Release": 0.6 },
       "Solid State Comp (ST)": { "Attack": 0.6, "Release": 0.6 },
-      "VCA Comp (ST)": { "Ratio": 0.6, "Release": 0.6 },
+      "VCA Comp (ST)": { "Ratio": 0.6, "Attack": 0.6, "Release": 0.6 },
       "Chorus 229T": { "Rate": 0.5 },
       "Tremolo": { "Rate": 0.6, "Fade In": 0.6, "Fade Out": 0.6 },
       "Analog Delay": { "High Pass": 0.6, "Low Pass": 0.6, "Delay Time": 0.6, "Mod Rate": 0.6 },
-      "Digital Delay (ST)": { "High Pass": 0.6, "Low Pass": 0.6, "Delay Time": 0.6, "Mod Rate": 0.6, "Attack": 0.6, "Release": 0.6 },
-      "Dual Delay": { "Delay Time L": 0.6, "Delay Time R": 0.6, "High Pass": 0.6, "Low Pass": 0.6, "Mod Rate": 0.6, "Attack": 0.6, "Release": 0.6 },
-      "Dual Reverse Delay": { "Delay Time L": 0.6, "Delay Time R": 0.6, "Attack": 0.6, "Release": 0.6, "High Pass": 0.6 },
+      "Circular Delay": { "High Pass": 0.6, "Low Pass": 0.6, "Mod Rate": 0.3 },
+      "Digital Delay (ST)": { "High Pass": 0.6, "Low Pass": 0.6, "Delay Time": 0.6, "Mod Rate": 0.6, "Dyn Depth": 0.6, "Attack": 0.6, "Release": 0.6 },
+      "Dual Delay": { "Delay Time L": 0.6, "Delay Time R": 0.6, "High Pass": 0.6, "Low Pass": 0.6, "Mod Rate": 0.6, "Dyn Depth": 0.6, "Attack": 0.6, "Release": 0.6 },
+      "Dual Reverse Delay": { "Delay Time L": 0.6, "Delay Time R": 0.6, "Dyn Depth": 0.6, "Attack": 0.6, "Release": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
       "Tape Delay": { "High Pass": 0.6, "Low Pass": 0.6, "Delay Time": 0.6 },
       "Ambience": { "Pre Delay": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
       "Cave": { "Decay": 0.6, "Pre Delay": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
       "Hall": { "Decay": 0.6, "Pre Delay": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
-      "Mind Hall": { "High Pass": 0.5, "Low Pass": 0.5 },
+      "Mind Hall": { "Pre Delay": 0.5, "High Pass": 0.5, "Low Pass": 0.5 },
       "Modulated": { "Decay": 0.6, "Pre Delay": 0.6, "Mod Speed": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
-      "Room": { "Decay": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
+      "Room": { "Decay": 0.6, "Pre Delay": 0.6, "High Pass": 0.6, "Low Pass": 0.6 },
       "Blossom (ST)": { "Decay": 0.4, "Pre Delay": 0.4, "High Pass": 0.5, "Low Pass": 0.5, "E.R. Length": 0.4, "Bass": 2.375, "Treble": 2.375 },
       "Shimmer": { "Decay": 0.6, "Pre Delay": 0.6, "High Pass": 0.6, "Mod Speed": 0.6 },
     };
@@ -3025,6 +3067,14 @@
       return { name: label.trim(), options: null };
     }
 
+    // Graphic 9: the Nano's own order is HPF, the nine bands, LPF, Output (the Quad Cortex's, read from a Nano's
+    // defaults on 2026-11-27: 0 / 0.5 x 9 / 1 / 0.5) - until then HPF stood after the bands here, so the "65Hz" slider
+    // moved the high pass. Shown as before: the bands first.
+    const GRAPHIC9_SHOWN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10, 11];
+    // Room, Hall, Ambience, Cave, Modulated: the Nano has Mix as the last control (the Quad Cortex's order, read from a
+    // Nano's defaults on 2026-11-27, each loaded fresh) - until then Mix stood first here, so "Mix" moved the decay
+    // (Ambience: the size). Shown as before: Mix first.
+    const MIX_LAST_SHOWN = count => [count - 1, ...Array.from({ length: count - 1 }, (_, i) => i)];
     function device(name, category, labels, modelID, displayOrder = null) {
       return { name, category, id: modelID || null, params: makeParams(labels, name), displayOrder };
     }
@@ -3125,7 +3175,8 @@
     function syncNoteOptionsForModel(modelName, paramName) {
       const m = normaliseName(modelName);
 
-      if (m.includes('analog delay')) return SYNC_NOTES_1_16_UP;
+      // (Analog Delay ends at 1/1 on the QC, and the Nano's default 0.5 is its 1/4 - with 1/1D it read 1/2T)
+      if (m.includes('analog delay')) return SYNC_NOTES_1_16_UP.slice(0, -1);
       if (m.includes('circular delay') || m.includes('digital delay') || m.includes('dual delay') || m.includes('dual reverse') || m.includes('tape delay')) return DELAY_SYNC_NOTES_FULL;
 
       if (m.includes('chorus 229t')) return SYNC_NOTES_1_8_UP;
@@ -3257,7 +3308,7 @@
       ],
       utility: [
         device('Adaptive Gate', 'Utility', ['Noise Reduction'], [0x81, 0x7D]),
-        device('Graphic 9', 'Utility', ['65Hz', '125Hz', '250Hz', '500hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz', 'HPF', 'LPF', 'Output'], [0xA5, 0x1F]),
+        device('Graphic 9', 'Utility', ['HPF', '65Hz', '125Hz', '250Hz', '500hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz', 'LPF', 'Output'], [0xA5, 0x1F], GRAPHIC9_SHOWN),
         device('Low-High Cut', 'Utility', ['HPF Slope', 'HPF Freq', 'LPF Slope', 'LPF Freq', 'Output'], [0xA3, 0x1F]),
         device('Parametric 3', 'Utility', ['1 Gain', '1 Freq', '1 Q', '1 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '1 Active (On/Off)', '2 Gain', '2 Freq', '2 Q', '2 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '2 Active (On/Off)', '3 Gain', '3 Freq', '3 Q', '3 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '3 Active (On/Off)', 'Output'], [0xA1, 0x1F]),
         device('Utility Gate', 'Utility', ['Threshold', 'Attack', 'Hold', 'Release', 'Range'], [0x82, 0x7D]),
@@ -3286,7 +3337,7 @@
       ],
       postUtilityEQ: [
         device('Doubler', 'Utility/EQ', ['Spread', 'Dry Level', 'FX Level'], [0x8B, 0x7D]),
-        device('Graphic 9', 'Utility/EQ', ['65Hz', '125Hz', '250Hz', '500hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz', 'HPF', 'LPF', 'Output'], [0xA5, 0x1F]),
+        device('Graphic 9', 'Utility/EQ', ['HPF', '65Hz', '125Hz', '250Hz', '500hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz', 'LPF', 'Output'], [0xA5, 0x1F], GRAPHIC9_SHOWN),
         device('Low-High Cut', 'Utility/EQ', ['HPF Slope', 'HPF Freq', 'LPF Slope', 'LPF Freq', 'Output'], [0xA3, 0x1F]),
         device('Parametric 3', 'Utility/EQ', ['1 Gain', '1 Freq', '1 Q', '1 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '1 Active (On/Off)', '2 Gain', '2 Freq', '2 Q', '2 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '2 Active (On/Off)', '3 Gain', '3 Freq', '3 Q', '3 Type (Peak/Hi Pass/Lo Pass/Hi Shelf/Lo Shelf)', '3 Active (On/Off)', 'Output'], [0xA1, 0x1F]),
         device('Legendary 87 (ST)', 'Utility/EQ', ['Input', 'Ratio', 'Attack', 'Release', 'Makeup', 'Mix'], [0x94, 0x27]),
@@ -3313,14 +3364,14 @@
         device('Tape Delay', 'Delay', ['Mix', 'Feedback', 'High Pass', 'Low Pass', 'Drive', 'Delay Time', 'Wow', 'Flutter', 'Ping Pong (On/Off)', 'Sync (On/Off)', 'Sync Note'], [0xF4, 0x2E], [0, 1, 2, 3, 4, 9, 10, 5, 6, 7, 8])
       ],
       reverb: [
-        device('Ambience', 'Reverb', ['Mix', 'Size', 'Pre Delay', 'High Pass', 'Low Pass'], [0xC8, 0x3E]),
+        device('Ambience', 'Reverb', ['Size', 'Pre Delay', 'High Pass', 'Low Pass', 'Mix'], [0xC8, 0x3E], MIX_LAST_SHOWN(5)),
         device('Blossom (ST)', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'High Pass', 'Low Pass', 'Extra E.R. (Off/On)', 'E.R. Length', 'Diffusion',
           'Bass', 'Treble', 'Ducking', 'Modulation'], [0xDE, 0x3E]),   // NanOS 2.3.0
-        device('Cave', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'Damping', 'High Pass', 'Low Pass'], [0xC9, 0x3E]),
-        device('Hall', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'High Pass', 'Low Pass'], [0xC3, 0x3E]),
+        device('Cave', 'Reverb', ['Decay', 'Pre Delay', 'Damping', 'High Pass', 'Low Pass', 'Mix'], [0xC9, 0x3E], MIX_LAST_SHOWN(6)),
+        device('Hall', 'Reverb', ['Decay', 'Pre Delay', 'High Pass', 'Low Pass', 'Mix'], [0xC3, 0x3E], MIX_LAST_SHOWN(5)),
         device('Mind Hall', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'High Pass', 'Low Pass', 'Damping'], [0xCB, 0x3E]),
-        device('Modulated', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'Mod Speed', 'Mod Depth', 'High Pass', 'Low Pass'], [0xC7, 0x3E]),
-        device('Room', 'Reverb', ['Mix', 'Decay', 'Pre Delay', 'High Pass', 'Low Pass'], [0xC0, 0x3E]),
+        device('Modulated', 'Reverb', ['Decay', 'Pre Delay', 'Mod Speed', 'Mod Depth', 'High Pass', 'Low Pass', 'Mix'], [0xC7, 0x3E], MIX_LAST_SHOWN(7)),
+        device('Room', 'Reverb', ['Decay', 'Pre Delay', 'High Pass', 'Low Pass', 'Mix'], [0xC0, 0x3E], MIX_LAST_SHOWN(5)),
         device('Shimmer', 'Reverb', ['Mix', 'Decay', 'Brightness', 'Feedback', 'Pitch', 'Pre Delay', 'Damping', 'High Pass', 'Rand Pitch',
           'Mod Speed', 'Mod Depth'], [0xCA, 0x3E])   // NanOS 2.3.0
 ]
@@ -3478,13 +3529,15 @@
         micFromState: false   // mic and position of the loaded cab came with the Nano's state ("cab/mic/position")
       },
       feBytes: [],
-      feTimer: null,
+      feTries: 0,          // preset list reads in a row that came incomplete (parseBufferedFE)
       stateMode: 'idle',
       stateBytes: [],
       stateTimer: null,
       paramRefreshQueue: [],
       pendingParamBlock: null,
       pendingParamTimer: null,
+      paramAsk: 0,         // counts the parameter reads: a write that comes back late belongs to an old one
+      paramLateAt: 0,      // when a parameter read last timed out
       protocol: { feSyncComplete: false, lastStateSync: 0, metadataLoaded: false, skipFXModelApply: false, presetLoad: false },
       presetLoadTimer: null,
       blocks: {
@@ -3509,7 +3562,7 @@
     const $ = id => document.getElementById(id);
 
     // Shown in the header. mac-app/build.sh checks that it matches mac-app/package.json.
-    const EDITOR_VERSION = '1.19.2';
+    const EDITOR_VERSION = '1.19.3';
     const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const CMD_KEY = IS_MAC ? '⌘' : 'Ctrl+';
     $('editorVersion').textContent = 'v' + EDITOR_VERSION;
@@ -3591,6 +3644,20 @@
       });
     }
 
+    // A Bluetooth step without an answer waited for ever (Chrome on the Mac has no time limit for discovery) and held a
+    // half-open link until the controller dropped the guest after 20 s, or until the Mac's 30 s ATT timeout for a
+    // write. It gives up after ms instead; the step's own late result is dropped (2026-11-27).
+    function gattDeadline(promise, ms, what) {
+      let timer;
+      return Promise.race([promise, new Promise((resolve, reject) => {
+        timer = setTimeout(() => {
+          const err = new Error(what + ': no answer within ' + ms / 1000 + ' s');
+          err.name = 'TimeoutError';
+          reject(err);
+        }, ms);
+      })]).finally(() => clearTimeout(timer));
+    }
+
     async function pumpGattWriteQueue() {
       if (gattWritePumpRunning) return;
       gattWritePumpRunning = true;
@@ -3603,12 +3670,19 @@
             log('ERROR: not connected - C304 characteristic not available');
           } else {
             log('TX ' + job.label + ': ' + hex(job.payload));
-            if (state.c304.writeValueWithResponse) await state.c304.writeValueWithResponse(job.payload);
-            else await state.c304.writeValue(job.payload);   // older Web Bluetooth implementations (Bluefy)
+            const write = state.c304.writeValueWithResponse ? state.c304.writeValueWithResponse(job.payload)
+              : state.c304.writeValue(job.payload);   // older Web Bluetooth implementations (Bluefy)
+            // A healthy write is confirmed within tens of ms (Nano and both controllers). One that is not held every
+            // later write - knobs, presets - for 30 s, until the Mac ended the link (2026-11-27).
+            await gattDeadline(write, 10000, 'write');
             ok = true;
           }
         } catch (err) {
           log('ERROR: BLE write failed for "' + job.label + '": ' + err);
+          if (err && err.name === 'TimeoutError' && state.device && state.device.gatt.connected) {
+            log('Bluetooth write not confirmed - the link is stuck, ending it.');
+            state.device.gatt.disconnect();   // (onDisconnected empties the queue; the Mac app connects again)
+          }
         }
         job.waiters.forEach(resolve => resolve(ok));
       }
@@ -3682,8 +3756,7 @@
       setStatus('Connecting...');
       log('Connecting the known device ' + (device.name || '(unnamed)') + ' directly...');
       try {
-        const server = await Promise.race([device.gatt.connect(),
-          new Promise((resolve, reject) => setTimeout(() => reject(new Error('no answer within 2.5 s')), 2500))]);
+        const server = await gattDeadline(device.gatt.connect(), 2500, 'connect');
         if (server && server.connected) return { device, server };
       } catch (err) {
         log('Known device not reached (' + err.message + ') - opening the list.');
@@ -3706,10 +3779,14 @@
 
         setStatus('Connecting...');
         log('Selected device: ' + (device.name || '(unnamed)') + (known ? ' (known, connected directly)' : ''));
+        // (the time of each step: the log shows which one hangs)
+        const t0 = Date.now(), took = () => ' (' + (Date.now() - t0) + ' ms)';
 
-        const server = known ? known.server : await device.gatt.connect();
+        // 12 s for the link and the first service look-up, which runs the whole discovery (an uncached one on Windows
+        // takes 5-10 s, the iPhone app's bridge waits up to 10 s for it); 6 s for the later steps
+        const server = known ? known.server : await gattDeadline(device.gatt.connect(), 12000, 'connect');
         state.server = server;
-        log('Connected. Searching A002/A003 for C304/C305...');
+        log('Connected' + took() + '. Searching A002/A003 for C304/C305...');
 
         state.c304 = null;
         state.c305 = null;
@@ -3719,18 +3796,19 @@
         for (const serviceUUID of SERVICE_UUIDS) {
           if (state.c304 && state.c305) break;
           try {
-            const service = await server.getPrimaryService(serviceUUID);
-            log('Service accessible: ' + serviceUUID);
+            const service = await gattDeadline(server.getPrimaryService(serviceUUID), 12000, 'service ' + serviceUUID.slice(4, 8));
+            log('Service accessible: ' + serviceUUID + took());
             try {
-              state.c304 = await service.getCharacteristic(C304_UUID);
-              state.c305 = await service.getCharacteristic(C305_UUID);
-              log('Found C304 write and C305 notify characteristics');
+              state.c304 = await gattDeadline(service.getCharacteristic(C304_UUID), 6000, 'C304');
+              state.c305 = await gattDeadline(service.getCharacteristic(C305_UUID), 6000, 'C305');
+              log('Found C304 write and C305 notify characteristics' + took());
               continue;
             } catch (err) {
               state.c304 = state.c305 = null;
+              if (err.name === 'TimeoutError') throw err;
             }
             const full = uuid => (/^[0-9a-f]{4}$/.test(uuid) ? '0000' + uuid + '-0000-1000-8000-00805f9b34fb' : uuid);
-            const characteristics = await service.getCharacteristics();
+            const characteristics = await gattDeadline(service.getCharacteristics(), 6000, 'characteristics');
             for (const ch of characteristics) {
               const uuid = full(ch.uuid.toLowerCase());
               log('Characteristic: ' + uuid);
@@ -3738,13 +3816,14 @@
               if (uuid === C305_UUID) { state.c305 = ch; log('Found C305 notify characteristic'); }
             }
           } catch (err) {
+            if (err.name === 'TimeoutError') throw err;   // (the next service would wait as long again)
             log('Service unavailable ' + serviceUUID + ': ' + err.message);
           }
         }
 
         if (!state.c304 || !state.c305) throw new Error('C304/C305 not found under A002/A003');
         try {
-          await state.c305.startNotifications();
+          await gattDeadline(state.c305.startNotifications(), 6000, 'subscribe C305');
         } catch (err) {
           if (/controller/i.test(device.name || '')) {
             if (!autoLink.boardAlone) log('The controller does not hold the Nano yet - trying again every 10 s.');
@@ -3761,8 +3840,12 @@
         state.viaController = /controller/i.test(device.name || '');
         showControllerMenu();
         setStatus(state.viaController ? 'Connected via controller' : 'Connected', true);
-        log('C305 notifications enabled. Loading metadata and current preset state...');
+        log('C305 notifications enabled' + took() + '. Loading metadata and current preset state...');
       } catch (err) {
+        // A half set-up link is ended: left open, it held the device's one connection (and the controller's radio)
+        // until the controller dropped the guest 20 s later (2026-11-27).
+        state.c304 = state.c305 = state.server = null;
+        try { if (state.device && state.device.gatt.connected) state.device.gatt.disconnect(); } catch (e) { /* already gone */ }
         log('Connect failed: ' + err.message);
         setStatus(autoLink.boardAlone ? 'Controller is looking for the Nano' : 'Disconnected');
         // The list was closed without a device - often because the Nano was not in it: it only shows while nothing
@@ -3798,16 +3881,18 @@
         return;
       }
 
-      await writeC304('FE metadata request', bytesFromHex('06 C0 08 03 01 00 00 00'));
+      state.feTries = 0;
+      await requestPresetList();
 
       // Wait for the whole preset list (18 KB; its last packet is parsed at once), not a fixed time: through the
       // controller it can take longer than the 2.2 s used before, and a current-state request sent meanwhile got
-      // the rest of the list mixed into the preset state.
+      // the rest of the list mixed into the preset state. Only a whole list goes on (or one shown in part after
+      // three tries); a list whose last packet did not come within 4 s is asked for again (parseBufferedFE).
       const started = Date.now();
       const next = () => {
         if (!state.connected) return;
-        const quiet = Date.now() - Math.max(started, state.feLastPacketAt || 0);   // no packet for this long
-        if (!state.protocol.feSyncComplete && quiet < 4000) {
+        if (!state.protocol.feSyncComplete && state.stateMode === 'metadata') {
+          if (Date.now() - Math.max(started, state.feLastPacketAt || 0) >= 4000) parseBufferedFE(false);   // no packet for 4 s
           setTimeout(next, 100);
           return;
         }
@@ -3815,6 +3900,11 @@
         beginPresetLoad();
       };
       setTimeout(next, 100);
+    }
+
+    function requestPresetList() {
+      state.feLastPacketAt = Date.now();   // (the 4 s without a packet count from the request)
+      return writeC304('FE metadata request', bytesFromHex('06 C0 08 03 01 00 00 00'));
     }
 
     // A preset change makes everything we know about the FX chain stale.
@@ -3835,6 +3925,9 @@
     }
 
     async function requestCurrentPresetState() {
+      // Not while the preset list is read: its rest went into the state (a preset change or a turned footswitch on the
+      // Nano meanwhile). syncMetadataAndState reads the state right after the list (2026-11-27).
+      if (state.stateMode === 'metadata' && !state.protocol.metadataLoaded) return;
       state.stateAskedAt = Date.now();   // (a model chosen after this is not in its answer)
       if (state.stateTimer) clearTimeout(state.stateTimer);
       state.stateTimer = null;
@@ -3844,8 +3937,11 @@
     }
 
     function onDisconnected() {
+      const wasUp = state.connected;
       state.connected = false;
-      scheduleAutoConnect(1500);   // Mac app: a lost link is taken up again (not after the user's Disconnect)
+      // Mac app: a lost link is taken up again (not after the user's Disconnect). A set-up that failed is not:
+      // connectAll tries again itself - this used to cut the controller's 10 s back-off to 1.5 s (2026-11-27).
+      if (wasUp) scheduleAutoConnect(1500);
       state.viaController = false;
       state.library.requested = false;   // read again on the next connection: Cortex Cloud may have changed it
       state.libraryRx = null;
@@ -3917,10 +4013,12 @@
       if (libraryPacket(data)) return;
 
       if (isFEStreamPacket(data)) {
-        // The last packet of a reply carries 0x80 in its second byte: the reply is parsed at once then (the timers
-        // remain for a lost last packet).
-        const last = (data[1] & 0x80) === 0x80;
+        // The last packet of a reply carries 0x80 in its second byte: the reply is parsed at once then (a lost last
+        // packet: the state timer, and syncMetadataAndState for the list). The first carries 0x40: a reply is
+        // collected from there, so that a retry or a late remainder is not glued onto old bytes (2026-11-27).
+        const first = (data[1] & 0x40) !== 0, last = (data[1] & 0x80) !== 0;
         if (state.stateMode === 'current') {
+          if (first) state.stateBytes = [];
           appendCurrentStatePayload(data);
           if (last) {
             if (state.stateTimer) clearTimeout(state.stateTimer);
@@ -3929,14 +4027,10 @@
             scheduleCurrentStateParse();
           }
         } else {
+          if (first) state.feBytes = [];
           appendFEStreamPayload(data);
           state.feLastPacketAt = Date.now();
-          if (last) {
-            if (state.feTimer) clearTimeout(state.feTimer);
-            parseBufferedFE();
-          } else {
-            scheduleFEParse();
-          }
+          if (last) parseBufferedFE(true);
         }
         return;
       }
@@ -4789,18 +4883,29 @@
       }
 
       state.pendingParamBlock = blockKey;
-
       if (state.pendingParamTimer) clearTimeout(state.pendingParamTimer);
-      state.pendingParamTimer = setTimeout(() => {
-        log('FX parameter refresh timed out for ' + block.title);
-        state.pendingParamBlock = null;
-        requestNextFXParamRefresh();
-      }, 900);
+      state.pendingParamTimer = null;
+      const ask = ++state.paramAsk;
 
-      await writeC304(
+      const ok = await writeC304(
         block.title + ' param refresh',
         new Uint8Array([0x08, 0xC0, 0x08, 0x03, 0x18, cfg.refreshSlot, 0x89, 0x00, 0x00, 0x00])
       );
+      if (state.paramAsk !== ask || state.pendingParamBlock !== blockKey) return;   // answered or cancelled meanwhile
+      if (!ok) {
+        state.pendingParamBlock = null;
+        if (state.connected) requestNextFXParamRefresh();
+        return;
+      }
+      // The time for the reply counts from the write, not from the queue: a read waiting behind the controller's
+      // footswitch and FX-preset reads timed out, and its late reply (replies name no slot) went into the next
+      // effect, shifting every one after it (2026-11-27).
+      state.pendingParamTimer = setTimeout(() => {
+        log('FX parameter refresh timed out for ' + block.title);
+        state.paramLateAt = Date.now();
+        state.pendingParamBlock = null;
+        requestNextFXParamRefresh();
+      }, state.viaController ? 2000 : 900);
     }
 
     function isFXParamRefreshResponse(data) {
@@ -4824,6 +4929,14 @@
       const floatByteLength = data[5];
       const start = 6;
       const end = start + floatByteLength;
+
+      // Soon after a read timed out, a reply with another number of values than this effect has is the late one of
+      // the effect before: dropped, this effect's own reply follows (2026-11-27). (Not always: a model whose table is
+      // off would then never get its values.)
+      if (block && block.params && Date.now() - state.paramLateAt < 3000 && floatByteLength >> 2 !== block.params.length) {
+        log('FX parameter reply with ' + (floatByteLength >> 2) + ' values while ' + block.title + ' has ' + block.params.length + ' - a late one, ignored');
+        return;
+      }
 
       if (!block || end > data.length) {
         log('Invalid FX parameter response for ' + blockKey + ': ' + hex(data));
@@ -4920,6 +5033,11 @@ function parseSelectedCaptureState(payload) {
       if (data[0] === 0xFE || data[0] === 0xFD || data[0] === 0xCE || data[0] === 0xD0) return true;
 
       if ((state.stateMode === 'metadata' || state.stateMode === 'current' || state.stateMode === 'library') && (data[1] & 0x80) === 0x80) return true;
+      // A controller cuts replies to its link's MTU - 7 (178 bytes at MTU 185), so first and middle packets need not
+      // have the Nano's lengths above: while the list or a state is read, one whose length field matches its size
+      // belongs to it (2026-11-27).
+      if ((state.stateMode === 'metadata' || state.stateMode === 'current') && (data[1] & 0xC0) !== 0xC0 &&
+          (data[0] | ((data[1] & 0x3F) << 8)) === data.length - 2) return true;
 
       return false;
     }
@@ -4934,24 +5052,51 @@ function parseSelectedCaptureState(payload) {
       log('CURRENT STATE CANDIDATE len=' + data.length + ': ' + hex(data));
     }
 
-    function scheduleFEParse() {
-      if (state.feTimer) clearTimeout(state.feTimer);
-      state.feTimer = setTimeout(parseBufferedFE, 4000);   // only if the last packet got lost
-    }
-
-    function parseBufferedFE() {
-      if (state.feBytes.length === 0) return;
-
+    // The list is whole when its last packet came, it ends in its type (StateResponse) and the fields before it are
+    // whole - the check the controllers make on their own state replies. A cut list used to be parsed and locked: the
+    // presets after the cut were "Empty" for the whole session, and the copy dialog offered them (2026-11-27). It is
+    // asked for again twice; then a link through a controller is ended (it is stuck, the Mac app connects again), and
+    // directly on the Nano what came is shown - presets after the cut without a name - and the list stays unlocked.
+    function parseBufferedFE(lastSeen) {
+      const bytes = state.feBytes;
+      state.feBytes = [];
       if (state.protocol.metadataLoaded) {
         log('FE metadata ignored: already loaded for this session.');
-        state.feBytes = [];
         state.stateMode = 'idle';
         return;
       }
 
-      const bytes = state.feBytes.slice();
-      log('Parsing FE payload buffer: ' + bytes.length + ' bytes');
+      const n = bytes.length;
+      const complete = lastSeen && n >= 4 && bytes[n - 4] === MSG.StateResponse && !bytes[n - 3] && !bytes[n - 2] && !bytes[n - 1] &&
+        protoComplete(bytes.slice(0, n - 4));
       const parsed = parseStructuredFE(bytes);
+      const whole = complete && parsed.presets.length > 0;
+      if (!whole) {
+        const why = complete ? 'Reply without presets (' + n + ' bytes)'
+          : 'Preset list incomplete (' + n + ' bytes' + (!n ? ', nothing came' : lastSeen ? '' : ', last packet missing') + ')';
+        // Dropped without asking again: a stray long reply (no list asked for), or a whole one that is not the list - a
+        // state read under way when the list was asked for. The list still comes; asking again sent a second one, which
+        // then went into the state read after it (2026-11-27).
+        if (complete || state.stateMode !== 'metadata') {
+          log(why + ' - dropped');
+          return;
+        }
+        state.feTries++;
+        if (state.feTries < 3) {
+          log(why + ' - asking again');
+          requestPresetList();
+          return;
+        }
+        state.feTries = 0;
+        if (state.viaController && state.device && state.device.gatt.connected) {
+          log(why + ' - the link through the controller is stuck, ending it');
+          state.device.gatt.disconnect();
+          return;
+        }
+        log(why + ' - showing what came');
+        toast('The preset list came only in part: presets shown as “Preset n” are not known. Connect again to read it.', 'error', 8000);
+      }
+      log('Parsing FE payload buffer: ' + n + ' bytes');
 
       state.captureNames = new Map();
       parsed.captures.forEach((capture, idx) => {
@@ -4965,6 +5110,7 @@ function parseSelectedCaptureState(payload) {
       parsed.presets.forEach((preset, idx) => {
         state.presetNames.set(idx + 1, preset.name || 'Empty');
       });
+      if (whole) for (let i = parsed.presets.length + 1; i <= 64; i++) state.presetNames.set(i, 'Empty');   // (a part: unknown)
 
       state.irNames = new Map();
       parsed.irs.forEach((ir, idx) => {
@@ -4974,20 +5120,21 @@ function parseSelectedCaptureState(payload) {
         }
       });
 
-      state.protocol.feSyncComplete = true;
-      state.protocol.metadataLoaded = true;
-
       log('Structured FE parse: captures=' + parsed.captures.length + ', presets=' + parsed.presets.length + ', IRs=' + parsed.irs.length);
-      log('Metadata locked for this session.');
+      if (whole) {
+        state.feTries = 0;
+        state.protocol.feSyncComplete = true;
+        state.protocol.metadataLoaded = true;
+        log('Metadata locked for this session.');
+      }
 
       if (parsed.captures.length > 0) log('Capture sample: ' + parsed.captures.slice(0, 5).map(x => x.name).join(' | '));
       if (parsed.presets.length > 0) log('Preset sample: ' + parsed.presets.slice(0, 8).map(x => x.name || 'Empty').join(' | '));
       if (parsed.irs.length > 0) log('IR sample: ' + parsed.irs.map(x => x.shortName).join(' | '));
 
-     renderPresetSelect();
+      renderPresetSelect();
       renderCaptureIR();
 
-      state.feBytes = [];
       state.stateMode = 'idle';
     }
 
@@ -4996,7 +5143,6 @@ function parseSelectedCaptureState(payload) {
       // Slot lists keep every record in place: list position = slot number, even if a name cannot be read.
       const captures = (top[17] || []).filter(entry => entry.wire === 2).map(entry => parseCaptureRecord(entry.raw)).slice(0, 25);
       const presets = (top[18] || []).filter(entry => entry.wire === 2).map(entry => parsePresetRecord(entry.raw)).filter(record => isValidPresetRecord(record)).slice(0, 64);
-      while (presets.length < 64) presets.push({ name: '', captureName: '', captureID: '', irShortName: '', irFullName: '' });
       const irs = (top[19] || []).filter(entry => entry.wire === 2).map(entry => parseIRRecord(entry.raw)).slice(0, 5);
       return { captures, presets, irs };
     }
@@ -5123,6 +5269,7 @@ function parseSelectedCaptureState(payload) {
     // Message framing used by the Nano Cortex BLE protocol:
     // [len = frame.length - 2] C0 [protobuf payload] [u32 LE message type].
     const MSG = {
+      StateResponse: 2,
       SetPresetSlotsRequest: 29,
       SetPresetSlotsResponse: 30,
       RetrievePresetCabinetSettingsLiteResponse: 96,
@@ -12047,12 +12194,12 @@ function parseSelectedCaptureState(payload) {
         made: '1977 · BOSS – one of the very first BOSS compact pedals',
         text: 'The pedal that made "overdrive" a word: asymmetric clipping gives a smooth, mid-forward drive that is more open and less compressed than the Tube Screamer that followed it. No tone control – it lets the amp do the voicing.',
         starts: [
-          { name: 'Amp pusher', values: { Gain: 2, Level: 70 }, why: 'The classic use: low drive, high level, into a crunchy capture.' },
-          { name: 'Mild crunch', values: { Gain: 5, Level: 55 }, why: 'On a clean capture.' },
-          { name: 'Full drive', values: { Gain: 8, Level: 45 } }
+          { name: 'Amp pusher', values: { Gain: 2, Level: 7 }, why: 'The classic use: low drive, high level, into a crunchy capture.' },
+          { name: 'Mild crunch', values: { Gain: 5, Level: 5.5 }, why: 'On a clean capture.' },
+          { name: 'Full drive', values: { Gain: 8, Level: 4.5 } }
         ],
         tips: [
-          'The device list\'s tip: drive below 9 o\'clock (about 2) and level above 2 o\'clock (about 70 %) to make the amp work.',
+          'The device list\'s tip: drive below 9 o\'clock (about 2) and level above 2 o\'clock (about 7) to make the amp work.',
           'No tone control – shape it with the capture or an EQ after it.'
         ]
       },
@@ -12121,12 +12268,12 @@ function parseSelectedCaptureState(payload) {
         text: 'The "holy grail" overdrive: a mid hump around 700 Hz, tightened bass and soft clipping. On its own a smooth blues drive; in front of a driven amp the most famous boost in rock and metal.',
         heard: 'Stevie Ray Vaughan – and the boost in front of countless metal rigs.',
         starts: [
-          { name: 'Metal tightener', values: { Overdrive: 0.5, Tone: 6, Level: 85 }, why: 'In front of a high-gain capture: tighter low end, more focus.' },
-          { name: 'Texas blues', values: { Overdrive: 5, Tone: 5.5, Level: 60 }, why: 'Into a capture at the edge of breakup.' },
-          { name: 'Smooth lead', values: { Overdrive: 7.5, Tone: 5, Level: 55 } }
+          { name: 'Metal tightener', values: { Overdrive: 0.5, Tone: 6, Level: 8.5 }, why: 'In front of a high-gain capture: tighter low end, more focus.' },
+          { name: 'Texas blues', values: { Overdrive: 5, Tone: 5.5, Level: 6 }, why: 'Into a capture at the edge of breakup.' },
+          { name: 'Smooth lead', values: { Overdrive: 7.5, Tone: 5, Level: 5.5 } }
         ],
         tips: [
-          'Level is in per cent here (50 % = the middle).',
+          'All three controls run from 0 to 10, as on the pedal.',
           'Cut low end is part of the sound – if a capture gets thin, lower Overdrive rather than adding bass.'
         ]
       },
@@ -12181,14 +12328,14 @@ function parseSelectedCaptureState(payload) {
         made: 'Darkglass Electronics, Helsinki, Finland',
         text: 'The modern bass grind: a CMOS overdrive with a clean blend, voiced flat instead of mid-scooped so the growl cuts through. From warm saturation to all-out distortion while the low end stays solid.',
         starts: [
-          { name: 'Warm-up', values: { Drive: 3, Growl: 'Off', Midboost: 'Off', Tone: 5, Level: 50, Blend: 4 }, why: 'A little saturation, mostly clean bass.' },
-          { name: 'Modern grind', values: { Drive: 6.5, Growl: 'On', Midboost: 'On', Tone: 6, Level: 50, Blend: 6 }, why: 'The classic metal / prog bass tone.' },
-          { name: 'Full fuzz', values: { Drive: 9, Growl: 'On', Midboost: 'Off', Tone: 4, Level: 45, Blend: 8 } }
+          { name: 'Warm-up', values: { Drive: 3, Growl: 'Off', Midboost: 'Off', Tone: 5, Level: 5, Blend: 4 }, why: 'A little saturation, mostly clean bass.' },
+          { name: 'Modern grind', values: { Drive: 6.5, Growl: 'On', Midboost: 'On', Tone: 6, Level: 5, Blend: 6 }, why: 'The classic metal / prog bass tone.' },
+          { name: 'Full fuzz', values: { Drive: 9, Growl: 'On', Midboost: 'Off', Tone: 4, Level: 4.5, Blend: 8 } }
         ],
         tips: [
           'Blend mixes the clean bass back in – it keeps the low end and the attack. Above 7 the distortion dominates.',
           'Growl adds low-end weight, Midboost helps the bass cut through a dense mix.',
-          'Level is in per cent; set it so the pedal is not louder than bypassed.'
+          'Set Level so the pedal is not louder than bypassed.'
         ]
       },
       // ---------------------------------------------------------------- utility and EQ
@@ -12352,9 +12499,9 @@ function parseSelectedCaptureState(payload) {
         text: 'A deep, very adjustable envelope filter: a trigger section that follows your playing and a filter section with low-, band- and high-pass. From funky quack to synth-like and flanger-like sweeps.',
         heard: 'Kirk Hammett.',
         starts: [
-          { name: 'Funk quack', values: { Sensitivity: 6, Attack: 10, Decay: 4, Color: 6, Intensity: 6, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Bandpass', 'Filter Cutoff': 'A', Level: 50 }, why: 'Clean guitar or bass, played with dynamics.' },
-          { name: 'Synth bass', values: { Sensitivity: 5, Attack: 30, Decay: 6, Color: 7, Intensity: 7, Blend: 8, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'Low', Level: 55 } },
-          { name: 'Subtle movement', values: { Sensitivity: 4, Attack: 50, Decay: 5, Color: 4, Intensity: 4, Blend: 5, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'B', Level: 50 } }
+          { name: 'Funk quack', values: { Sensitivity: 6, Attack: 0.1, Decay: 4, Color: 6, Intensity: 6, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Bandpass', 'Filter Cutoff': 'A', Level: 0 }, why: 'Clean guitar or bass, played with dynamics.' },
+          { name: 'Synth bass', values: { Sensitivity: 5, Attack: 0.3, Decay: 6, Color: 7, Intensity: 7, Blend: 8, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'Low', Level: 1.5 } },
+          { name: 'Subtle movement', values: { Sensitivity: 4, Attack: 0.5, Decay: 5, Color: 4, Intensity: 4, Blend: 5, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'B', Level: 0 } }
         ],
         tips: [
           'Sensitivity sets how hard you have to play to open the filter – too high and it stays open all the time.',
@@ -12368,9 +12515,9 @@ function parseSelectedCaptureState(payload) {
         text: 'An auto-wah: the filter follows your picking – the harder you play, the further it opens. The sound of 70s funk clavinet and guitar.',
         heard: 'The Mu-Tron III style: Stevie Wonder ("Higher Ground"), Jerry Garcia, Bootsy Collins.',
         starts: [
-          { name: 'Funk', values: { Sens: 6, Attack: 5, Decay: 4, 'LP/BP/HP': 0, Freq: 400, 'Freq Depth': 70, Reso: 6, Mix: 100, Level: 50 }, why: 'Band-pass quack for clean rhythm parts.' },
-          { name: 'Bass synth', values: { Sens: 5, Attack: 15, Decay: 6, 'LP/BP/HP': -1, Freq: 200, 'Freq Depth': 60, Reso: 5, Mix: 100, Level: 55 } },
-          { name: 'Gentle', values: { Sens: 4, Attack: 20, Decay: 5, 'LP/BP/HP': -1, Freq: 600, 'Freq Depth': 40, Reso: 3, Mix: 60, Level: 50 } }
+          { name: 'Funk', values: { Sens: 32.4, Attack: 10, Decay: 406, 'LP/BP/HP': 0, Freq: 400, 'Freq Depth': 7000, Reso: 6, Mix: 100, Level: 0 }, why: 'Band-pass quack for clean rhythm parts.' },
+          { name: 'Bass synth', values: { Sens: 27, Attack: 15, Decay: 604, 'LP/BP/HP': -1, Freq: 200, 'Freq Depth': 6000, Reso: 5, Mix: 100, Level: 1.5 } },
+          { name: 'Gentle', values: { Sens: 21.6, Attack: 20, Decay: 505, 'LP/BP/HP': -1, Freq: 600, 'Freq Depth': 4000, Reso: 3, Mix: 60, Level: 0 } }
         ],
         tips: [
           'Sens: how strongly it reacts. Set it with your normal picking strength, then play harder for the full sweep.',
@@ -12389,7 +12536,7 @@ function parseSelectedCaptureState(payload) {
           { name: 'All buttons in', values: { Input: -18, Ratio: 'All', Attack: 0.3, Release: 0.2, Makeup: 6, Mix: 50 }, why: 'The aggressive "British mode", blended in parallel.' }
         ],
         tips: [
-          'Attack here is in milliseconds below 1 – 0.02 ms is the fastest. A slower Attack lets the pick attack through.',
+          'Attack here is in milliseconds below 1 – 0.016 ms is the fastest. A slower Attack lets the pick attack through.',
           'Ratio All is the famous "all buttons in" mode: aggressive, distorted pumping – best with Mix below 60 %.',
           'Mix blends the uncompressed signal back in (parallel compression). (M) runs in the Pre slots, (ST) in stereo in the Post slots.'
         ]
@@ -12561,9 +12708,9 @@ function parseSelectedCaptureState(payload) {
         text: 'The classic analog flanger: from a subtle sweep to the jet-plane whoosh, with lots of regeneration on tap.',
         heard: 'Eddie Van Halen ("Unchained"), Jerry Cantrell.',
         starts: [
-          { name: 'Van Halen', values: { Mix: 50, Manual: 4, Width: 35, Speed: 50, Regen: 6.5 }, why: 'Device list: manual 11, width 10, speed 12, regen 1:30 o\'clock.' },
+          { name: 'Van Halen', values: { Mix: 50, Manual: 40, Width: 35, Speed: 50, Regen: 65 }, why: 'Device list: manual 11, width 10, speed 12, regen 1:30 o\'clock.' },
           { name: 'Cantrell', values: { Mix: 50, Manual: 0, Width: 15, Speed: 35, Regen: 0 }, why: 'Device list: manual min, width 8, speed 10, regen min.' },
-          { name: 'Jet', values: { Mix: 50, Manual: 6, Width: 80, Speed: 15, Regen: 8 } }
+          { name: 'Jet', values: { Mix: 50, Manual: 60, Width: 80, Speed: 15, Regen: 80 } }
         ],
         tips: [
           'Regen (feedback) makes it more metallic; Manual sets the centre of the sweep.',
@@ -12607,7 +12754,7 @@ function parseSelectedCaptureState(payload) {
         starts: [
           { name: 'Surf amp', values: { Rate: 5.5, Depth: 60, Waveform: 'Sine', Smoothing: 60, 'LFO Active': 'On' }, why: 'Fender-style amp tremolo.' },
           { name: 'Slow pulse', values: { Rate: 2.5, Depth: 50, Waveform: 'Triangle', 'LFO Active': 'On' }, why: 'Under ambient chords.' },
-          { name: 'Stutter', values: { Rate: 8, Depth: 100, Waveform: 'Square', 'Duty Cycle': 50, Smoothing: 10, 'LFO Active': 'On' }, why: 'Choppy, with Sync on for tempo-locked chops.' }
+          { name: 'Stutter', values: { Rate: 8, Depth: 100, Waveform: 'Square', 'Duty Cycle': 0, Smoothing: 10, 'LFO Active': 'On' }, why: 'Choppy, with Sync on for tempo-locked chops.' }
         ],
         tips: [
           'Sync locks it to the tempo – 1/8 or 1/16 notes are common.',
@@ -12620,9 +12767,9 @@ function parseSelectedCaptureState(payload) {
         photo: true,
         text: 'Bucket-brigade echo: every repeat gets darker and a little softer, so the delay sits behind the dry note instead of fighting it. Drive adds BBD grit, the modulation a gentle chorus on the repeats.',
         starts: [
-          { name: 'Slapback', values: { Mix: 30, Feedback: 5, 'Delay Time': 200, 'Mod Depth': 0, Drive: 3 }, why: 'Rockabilly, country, blues.' },
-          { name: 'Warm lead', values: { Mix: 25, Feedback: 35, 'Delay Time': 420, 'Mod Rate': 0.5, 'Mod Depth': 20, Drive: 4, 'Low Pass': 3500 } },
-          { name: 'Self-oscillation', values: { Mix: 40, Feedback: 90, 'Delay Time': 350, 'Mod Depth': 30, Drive: 7 }, why: 'Careful – it builds up. Lower Feedback to stop it.' }
+          { name: 'Slapback', values: { Mix: 30, Feedback: 5, 'Delay Time': 200, 'Mod Depth': 0, Drive: 30 }, why: 'Rockabilly, country, blues.' },
+          { name: 'Warm lead', values: { Mix: 25, Feedback: 35, 'Delay Time': 420, 'Mod Rate': 0.5, 'Mod Depth': 20, Drive: 40, 'Low Pass': 3500 } },
+          { name: 'Self-oscillation', values: { Mix: 40, Feedback: 90, 'Delay Time': 350, 'Mod Depth': 30, Drive: 70 }, why: 'Careful – it builds up. Lower Feedback to stop it.' }
         ],
         tips: [
           'Delay Time runs from 200 to 1100 ms – shorter slapbacks need the Digital or Tape Delay.',
@@ -12635,7 +12782,7 @@ function parseSelectedCaptureState(payload) {
         photo: true,
         text: 'Clean, precise repeats with optional modulation and a ducking / gating dynamics section – the hi-fi delay for leads and rhythmic patterns.',
         starts: [
-          { name: 'Lead (ducked)', values: { Mix: 30, Feedback: 35, 'Delay Time': 450, 'Dyn Mode': 'Duck', 'Dyn Depth': 60, Threshold: -40, 'Mod Depth': 10 }, why: 'The repeats get quieter while you play and swell up in the gaps.' },
+          { name: 'Lead (ducked)', values: { Mix: 30, Feedback: 35, 'Delay Time': 450, 'Dyn Mode': 'Duck', 'Dyn Depth': 25.6, Threshold: -40, 'Mod Depth': 10 }, why: 'The repeats get quieter while you play and swell up in the gaps.' },
           { name: 'Dotted eighths', values: { Mix: 30, Feedback: 30, Sync: 'On', 'Sync Note': '1/8D', 'Ping Pong': 'Off' }, why: 'The U2 / Edge rhythm – needs the preset tempo.' },
           { name: 'Wide ping pong', values: { Mix: 25, Feedback: 40, 'Delay Time': 380, 'Ping Pong': 'On', Width: 100 } }
         ],
@@ -12649,9 +12796,9 @@ function parseSelectedCaptureState(payload) {
         photo: true,
         text: 'Tape echo: every repeat is a little darker and wobblier than the one before – warm, saturated and never in the way of the dry note.',
         starts: [
-          { name: 'Slapback', values: { Mix: 30, Feedback: 5, 'Delay Time': 110, Wow: 1, Flutter: 1 }, why: 'Rockabilly and country: one short, quick repeat.' },
-          { name: 'Rhythmic echo', values: { Mix: 25, Feedback: 35, 'Delay Time': 375, Wow: 2, Flutter: 2 }, why: 'Dotted eighths at 120 BPM.' },
-          { name: 'Ambient wash', values: { Mix: 35, Feedback: 65, 'Delay Time': 620, 'Low Pass': 2500, Wow: 4 }, why: 'Long, dark repeats that melt into each other.' }
+          { name: 'Slapback', values: { Mix: 30, Feedback: 5, 'Delay Time': 110, Wow: 10, Flutter: 10 }, why: 'Rockabilly and country: one short, quick repeat.' },
+          { name: 'Rhythmic echo', values: { Mix: 25, Feedback: 35, 'Delay Time': 375, Wow: 20, Flutter: 20 }, why: 'Dotted eighths at 120 BPM.' },
+          { name: 'Ambient wash', values: { Mix: 35, Feedback: 65, 'Delay Time': 620, 'Low Pass': 2500, Wow: 40 }, why: 'Long, dark repeats that melt into each other.' }
         ],
         tips: [
           'Low Pass around 2–3 kHz sounds most like worn tape.',
@@ -12729,8 +12876,8 @@ function parseSelectedCaptureState(payload) {
         made: '1978 · Lexicon – one of the first digital studio reverbs',
         text: 'The lush, grainy hall of late-70s and 80s records: dense, smooth and slightly dark, it sounds "expensive" behind cleans and leads.',
         starts: [
-          { name: '80s lead', values: { Mix: 25, Decay: 3, 'Pre Delay': 30, 'High Pass': 180, 'Low Pass': 6000, Damping: 40 } },
-          { name: 'Dark hall', values: { Mix: 30, Decay: 5, 'Pre Delay': 20, 'High Pass': 150, 'Low Pass': 4000, Damping: 65 } }
+          { name: '80s lead', values: { Mix: 25, Decay: 22.2, 'Pre Delay': 30, 'High Pass': 180, 'Low Pass': 6000, Damping: 40 } },
+          { name: 'Dark hall', values: { Mix: 30, Decay: 44.4, 'Pre Delay': 20, 'High Pass': 150, 'Low Pass': 4000, Damping: 65 } }
         ],
         tips: ['Damping darkens the tail.', 'Pre Delay keeps the note clear before the reverb starts; High Pass and Low Pass keep the tail out of the mud and the fizz.']
       },
@@ -12801,9 +12948,12 @@ function parseSelectedCaptureState(payload) {
       return more ? Object.assign({}, pub || {}, more, { rich: true }) : pub || null;
     };
     // A starting point's values ({ Distortion: 2, Sync: 'On' }) on the block's own controls (names without case).
-    const fxStartParams = (block, start) => Object.entries(start.values || {}).map(([name, value]) => {
+    // An own build's Neural DSP presets carry the Nano's own 0-1 instead (norm: { '1 Freq': 0.207 }): it becomes the
+    // editor's value of the control here, so the Nano gets that 0-1 back whatever range the editor shows.
+    const fxStartParams = (block, start) => Object.entries(start.norm || start.values || {}).map(([name, value]) => {
       const param = block.params.find(p => p.name.toLowerCase() === name.toLowerCase());
       if (!param) return null;
+      if (start.norm) return { param, value: normalizedToParamValue(param, value) };
       const label = param.meta && param.meta.kind === 'enum' && typeof value === 'string';
       const raw = label ? param.meta.options.findIndex(o => String(o).toLowerCase() === value.toLowerCase()) : value;
       const v = label && raw === -1 ? null : coerceParamValue(param, raw);
@@ -12816,8 +12966,8 @@ function parseSelectedCaptureState(payload) {
     const fxStartText = (block, start) => fxStartParams(block, start).map(({ param, value }) =>
       param.name + ' ' + paramDisplayValue(Object.assign({}, param, { value }))).join(' · ');
     // A third group for an own build: presets by the model's full name, in the form of a starting point -
-    // { 'Green 808': [{ name, values: { Overdrive: 0, Tone: 5, Level: 100 }, show: ['Overdrive', ...] }] }; `values` has
-    // every control (Apply sets them all), `show` the ones the card names (what differs from the model's default).
+    // { 'Green 808': [{ name, norm: { Overdrive: 0, Tone: 0.5, Level: 1 }, show: ['Overdrive', ...] }] }; `norm` has
+    // every control as the Nano's own 0-1 (Apply sets them all), `show` the ones the card names.
     // The data is private (img/neural-presets.js, written by the controller project's tools/gen_neural.py).
     const fxNeuralOf = model => (window.NEURAL_FX_PRESETS && window.NEURAL_FX_PRESETS[model]) || [];
     function applyFxStart(blockKey, index, players = false) {   // players: false = starting point, true = player's sound, 'neural' = the third group
@@ -12858,9 +13008,9 @@ function parseSelectedCaptureState(payload) {
     // tonemirror.so/artists/muse (Muse), musicradar.com (Roger Mayer on Hendrix), lifestyle.jimdunlop.com (Hendrix).
     const FX_ARTIST_SOUNDS = {
       'Green 808': [
-        { name: 'John Mayer: high gain', values: { Overdrive: 9, Tone: 6, Level: 50 },
+        { name: 'John Mayer: high gain', values: { Overdrive: 9, Tone: 6, Level: 5 },
           why: 'The first of his two TS10 Tube Screamers as read off a live board: Drive about 9, Tone 6, Level 5 (Guitar Chalk – its author is not sure of it).' },
-        { name: 'John Mayer: low gain', values: { Overdrive: 6, Tone: 5, Level: 45 },
+        { name: 'John Mayer: low gain', values: { Overdrive: 6, Tone: 5, Level: 4.5 },
           why: 'His second TS10, the subtler one: Drive about 6, Tone 4–6, Level 4–5 (Guitar Chalk).' }
       ],
       'Chief BD2': [
@@ -12870,11 +13020,11 @@ function parseSelectedCaptureState(payload) {
           why: 'Read off Emily Green\'s BD-2 in Premier Guitar\'s Rig Rundown photo: Gain almost off (half past seven), Tone near four o\'clock (marked with tape), Level at noon – a bright, nearly clean push.' }
       ],
       'Chief OD1': [
-        { name: 'Frusciante: SD-1', values: { Gain: 7, Level: 30 },
+        { name: 'Frusciante: SD-1', values: { Gain: 7, Level: 3 },
           why: 'A Boss SD-1 on a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante): Level at about ten o\'clock, Tone at nine, Drive at about two. The OD-1 modelled here is its forerunner, without a tone control.' }
       ],
       'Microtubes B3K': [
-        { name: 'Muse: Hysteria bass', values: { Drive: 9, Growl: 'On', Midboost: 'On', Tone: 6, Level: 50, Blend: 7 },
+        { name: 'Muse: Hysteria bass', values: { Drive: 9, Growl: 'On', Midboost: 'On', Tone: 6, Level: 5, Blend: 7 },
           why: '"Hysteria": Chris Wolstenholme\'s bass through three amps – one clean, one through a Big Muff, one through an Animato distortion; much of the record\'s sound is a synth doubling it (producer Rich Costey, via ToneMirror). Ours: heavy drive with the clean bass blended in.' }
       ],
       'Rodent Drive': [
@@ -12914,9 +13064,9 @@ function parseSelectedCaptureState(payload) {
           why: 'MJ Lenderman leaves a Cry Baby in one place, as a filter that brings out harmonics (Mixdown). Find the spot by ear.' }
       ],
       'Envelope Filter': [
-        { name: 'John Mayer: Q-Tron funk', values: { Sens: 6, Attack: 5, Decay: 4, 'LP/BP/HP': 0, Freq: 400, 'Freq Depth': 70, Reso: 6, Mix: 100, Level: 50 },
+        { name: 'John Mayer: Q-Tron funk', values: { Sens: 32.4, Attack: 10, Decay: 406, 'LP/BP/HP': 0, Freq: 400, 'Freq Depth': 7000, Reso: 6, Mix: 100, Level: 0 },
           why: 'A Q-Tron Plus for funky parts, also on his 2019 board with Dead & Company (Guitar Chalk, MusicRadar). That photo is too small to read; settings are ours.' },
-        { name: 'Frusciante: fast filter', values: { Sens: 7, Attack: 3, Decay: 2.5, 'LP/BP/HP': -1, Freq: 300, 'Freq Depth': 85, Reso: 7.5, Mix: 100, Level: 50 },
+        { name: 'Frusciante: fast filter', values: { Sens: 37.8, Attack: 10, Decay: 258, 'LP/BP/HP': -1, Freq: 300, 'Freq Depth': 8500, Reso: 7.5, Mix: 100, Level: 0 },
           why: 'Moog low-pass filters with a fast, wah-like sweep on "Dani California" and "Storm in a Teacup" (Ground Guitar). Settings are ours.' }
       ],
       'VCA Comp': [
@@ -12956,9 +13106,9 @@ function parseSelectedCaptureState(payload) {
           why: 'Chino Moreno appears to use a Boss CH-1 Super Chorus in the "Digital Bath" video (Equipboard). Settings are ours: slow and wide under a clean part.' }
       ],
       'MX Flanger': [
-        { name: 'Frusciante: Mistress', values: { Mix: 50, Manual: 4, Width: 55, Speed: 20, Regen: 4 },
+        { name: 'Frusciante: Mistress', values: { Mix: 50, Manual: 40, Width: 55, Speed: 20, Regen: 40 },
           why: 'An Electric Mistress in the bridge of "Hard to Concentrate"; on his 2022 board the flanger is an MXR (Ground Guitar, Guitar World). Its photo is too small to read; settings are ours: slow and soft.' },
-        { name: 'Deftones: slow flange', values: { Mix: 50, Manual: 5, Width: 70, Speed: 12, Regen: 6 },
+        { name: 'Deftones: slow flange', values: { Mix: 50, Manual: 50, Width: 70, Speed: 12, Regen: 60 },
           why: 'The band has used a Boss BF-3 flanger (Killer Rig). Settings are ours.' }
       ],
       'MX Phase 95': [
@@ -12980,9 +13130,9 @@ function parseSelectedCaptureState(payload) {
           why: 'A Boss TR-2 across all of his amps; his tech says he never goes overboard with it (Premier Guitar). Settings are ours.' }
       ],
       'Analog Delay': [
-        { name: 'John Mayer: Aqua-Puss', values: { Mix: 30, Feedback: 10, 'Delay Time': 200, 'Mod Depth': 0, Drive: 3 },
+        { name: 'John Mayer: Aqua-Puss', values: { Mix: 30, Feedback: 10, 'Delay Time': 200, 'Mod Depth': 0, Drive: 30 },
           why: 'A Way Huge Aqua-Puss (20–300 ms) is his main delay; none of his settings are published (Ground Guitar). Ours: a short slap – 200 ms is the shortest this model goes.' },
-        { name: 'Frusciante: by hand', values: { Mix: 40, Feedback: 85, 'Delay Time': 350, 'Mod Depth': 10, Drive: 5 },
+        { name: 'Frusciante: by hand', values: { Mix: 40, Feedback: 85, 'Delay Time': 350, 'Mod Depth': 10, Drive: 50 },
           why: 'A DOD analog delay whose feedback he turns by hand on the closing solo of "We Believe" (Ground Guitar). Ours: close to runaway – ride Feedback.' },
         { name: 'Wednesday: Carbon Copy', values: { Mix: 28, Feedback: 35, 'Delay Time': 380, 'Mod Rate': 0.5, 'Mod Depth': 20, 'Low Pass': 3000 },
           why: 'Xandy Chelmis has an MXR Carbon Copy on the pedal steel (Mixdown). Settings are ours.' },
@@ -12994,7 +13144,7 @@ function parseSelectedCaptureState(payload) {
           why: 'A slight delay of about 400 ms at 15 % mix (Guitar Chalk\'s reading of the song). Feedback is ours.' },
         { name: 'Frusciante: quick delay', values: { Mix: 30, Feedback: 15, 'Delay Time': 130, 'Ping Pong': 'Off', 'Mod Rate': 1, 'Mod Depth': 20, 'Dyn Mode': 'Off' },
           why: 'A DeltaLab Effectron II set to a quick delay with slight modulation on "She\'s Only 18" (Ground Guitar). Settings are ours.' },
-        { name: 'MJ Lenderman: Flashback', values: { Mix: 33, Feedback: 40, 'Delay Time': 500, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Duck', 'Dyn Depth': 50 },
+        { name: 'MJ Lenderman: Flashback', values: { Mix: 33, Feedback: 40, 'Delay Time': 500, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Duck', 'Dyn Depth': 18.9 },
           why: 'Read off his TC Flashback 2 in Premier Guitar\'s Rig Rundown photo (his board with The Wind): Delay and Level at noon, Feedback at eleven, the type on DYN – repeats that duck while he plays. The time behind "noon" is our estimate.' },
         { name: 'Wednesday: noise delay', values: { Mix: 50, Feedback: 95, 'Delay Time': 300, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
           why: 'MJ Lenderman uses a TC Flashback as a noise generator: repeats cranked, the time moved by hand (Mixdown). Ours – turn Delay Time while it rings, and mind the volume.' },
@@ -13004,7 +13154,7 @@ function parseSelectedCaptureState(payload) {
           why: '"Starlight": the bright, delayed eighth-note figure of the verses, a Line 6 DL4 on Matt Bellamy\'s board of that time (ToneMirror, which gives no settings). Ours: an eighth note at the song\'s tempo.' }
       ],
       'Tape Delay': [
-        { name: 'Black Keys: tight slap', values: { Mix: 30, Feedback: 8, 'Delay Time': 110, Wow: 2, Flutter: 2, Drive: 40 },
+        { name: 'Black Keys: tight slap', values: { Mix: 30, Feedback: 8, 'Delay Time': 110, Wow: 20, Flutter: 20, Drive: 40 },
           why: 'A Fulltone Tape Echo gives Dan Auerbach "a continuous, tight slapback" (Premier Guitar). Settings are ours.' }
       ],
       'Hall': [
@@ -13014,7 +13164,7 @@ function parseSelectedCaptureState(payload) {
           why: 'Xandy Chelmis has a Holy Grail on the pedal steel (Mixdown). Settings are ours.' }
       ],
       'Mind Hall': [
-        { name: 'Deftones: Digital Bath', values: { Mix: 20, Decay: 2.2, 'Pre Delay': 15, 'High Pass': 200, 'Low Pass': 7000, Damping: 40 },
+        { name: 'Deftones: Digital Bath', values: { Mix: 20, Decay: 13.3, 'Pre Delay': 15, 'High Pass': 200, 'Low Pass': 7000, Damping: 40 },
           why: 'A plate reverb at about 20 % mix (Guitar Chalk\'s reading of the song). Decay and filters are ours.' }
       ]
     };
@@ -13039,10 +13189,10 @@ function parseSelectedCaptureState(payload) {
         { name: 'Fuzzy wall', values: { Gain: 10, Tone: 3.5, Volume: 4.5 } }
       ],
       'Chief OD1': [
-        { name: 'Amp pusher', values: { Gain: 1, Level: 85 } },
-        { name: 'Solo lift', values: { Gain: 7, Level: 80 } },
-        { name: 'Hint of hair', values: { Gain: 2.5, Level: 45 } },
-        { name: 'Full drive', values: { Gain: 10, Level: 45 } }
+        { name: 'Amp pusher', values: { Gain: 1, Level: 8.5 } },
+        { name: 'Solo lift', values: { Gain: 7, Level: 8 } },
+        { name: 'Hint of hair', values: { Gain: 2.5, Level: 4.5 } },
+        { name: 'Full drive', values: { Gain: 10, Level: 4.5 } }
       ],
       'Exotic': [
         { name: 'Bright booster', values: { Gain: 1, Bass: 4, Treble: 7, Volume: 7.5 } },
@@ -13069,10 +13219,10 @@ function parseSelectedCaptureState(payload) {
         { name: 'Woolly wall', values: { Fuzz: 10, Volume: 5, Pickup: 'HB', 'Pickup Level': 10 } }
       ],
       'Green 808': [
-        { name: 'Metal tightener', values: { Overdrive: 0, Tone: 7, Level: 95 } },
-        { name: 'Nasal bite', values: { Overdrive: 10, Tone: 7, Level: 50 } },
-        { name: 'Warm clean push', values: { Overdrive: 1.5, Tone: 3, Level: 75 } },
-        { name: 'Creamy lead', values: { Overdrive: 8.5, Tone: 3.5, Level: 55 } }
+        { name: 'Metal tightener', values: { Overdrive: 0, Tone: 7, Level: 9.5 } },
+        { name: 'Nasal bite', values: { Overdrive: 10, Tone: 7, Level: 5 } },
+        { name: 'Warm clean push', values: { Overdrive: 1.5, Tone: 3, Level: 7.5 } },
+        { name: 'Creamy lead', values: { Overdrive: 8.5, Tone: 3.5, Level: 5.5 } }
       ],
       'OD250': [
         { name: 'Gritty boost', values: { Gain: 1, Volume: 8.5 } },
@@ -13093,10 +13243,10 @@ function parseSelectedCaptureState(payload) {
         { name: 'Grunge wall', values: { Distortion: 10, Filter: 6.5, Volume: 4.5 } }
       ],
       'Microtubes B3K': [
-        { name: 'Clean clank', values: { Drive: 2, Growl: 'Off', Midboost: 'On', Tone: 7.5, Level: 50, Blend: 3 } },
-        { name: 'Cutting grind', values: { Drive: 8, Growl: 'Off', Midboost: 'On', Tone: 7, Level: 50, Blend: 7 } },
-        { name: 'Round warmth', values: { Drive: 3, Growl: 'On', Midboost: 'Off', Tone: 3, Level: 50, Blend: 4 } },
-        { name: 'Full fuzz', values: { Drive: 10, Growl: 'On', Midboost: 'Off', Tone: 3.5, Level: 45, Blend: 10 } }
+        { name: 'Clean clank', values: { Drive: 2, Growl: 'Off', Midboost: 'On', Tone: 7.5, Level: 5, Blend: 3 } },
+        { name: 'Cutting grind', values: { Drive: 8, Growl: 'Off', Midboost: 'On', Tone: 7, Level: 5, Blend: 7 } },
+        { name: 'Round warmth', values: { Drive: 3, Growl: 'On', Midboost: 'Off', Tone: 3, Level: 5, Blend: 4 } },
+        { name: 'Full fuzz', values: { Drive: 10, Growl: 'On', Midboost: 'Off', Tone: 3.5, Level: 4.5, Blend: 10 } }
       ],
       // ---------------------------------------------------------------- utility and EQ
       'Utility Gate': [
@@ -13135,16 +13285,16 @@ function parseSelectedCaptureState(payload) {
       ],
       // ---------------------------------------------------------------- filter
       'Love Meat': [
-        { name: 'Funk quack', values: { Sensitivity: 6.5, Attack: 8, Decay: 3.5, Color: 6, Intensity: 7, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Bandpass', 'Filter Cutoff': 'A', Level: 50 } },
-        { name: 'Thin squeal', values: { Sensitivity: 8, Attack: 3, Decay: 2.5, Color: 8.5, Intensity: 9, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Highpass', 'Filter Cutoff': 'High', Level: 50 } },
-        { name: 'Soft swell', values: { Sensitivity: 4, Attack: 60, Decay: 6, Color: 3.5, Intensity: 3.5, Blend: 5, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'B', Level: 50 } },
-        { name: 'Synth bass dive', values: { Sensitivity: 6, Attack: 20, Decay: 7, Color: 7.5, Intensity: 8, Blend: 9, 'Trig Detection': 'Down', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'Low', Level: 55 } }
+        { name: 'Funk quack', values: { Sensitivity: 6.5, Attack: 0.1, Decay: 3.5, Color: 6, Intensity: 7, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Bandpass', 'Filter Cutoff': 'A', Level: 0 } },
+        { name: 'Thin squeal', values: { Sensitivity: 8, Attack: 0, Decay: 2.5, Color: 8.5, Intensity: 9, Blend: 10, 'Trig Detection': 'Up', 'Filter Type': 'Highpass', 'Filter Cutoff': 'High', Level: 0 } },
+        { name: 'Soft swell', values: { Sensitivity: 4, Attack: 0.6, Decay: 6, Color: 3.5, Intensity: 3.5, Blend: 5, 'Trig Detection': 'Up', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'B', Level: 0 } },
+        { name: 'Synth bass dive', values: { Sensitivity: 6, Attack: 0.2, Decay: 7, Color: 7.5, Intensity: 8, Blend: 9, 'Trig Detection': 'Down', 'Filter Type': 'Lowpass', 'Filter Cutoff': 'Low', Level: 1.5 } }
       ],
       'Envelope Filter': [
-        { name: 'Funk quack', values: { Sens: 6.5, Attack: 5, Decay: 3.5, 'LP/BP/HP': 0, Freq: 450, 'Freq Depth': 75, Reso: 6.5, Mix: 100, Level: 50 } },
-        { name: 'Sharp squeal', values: { Sens: 8, Attack: 2, Decay: 2.5, 'LP/BP/HP': 1, Freq: 900, 'Freq Depth': 90, Reso: 8.5, Mix: 100, Level: 50 } },
-        { name: 'Gentle opening', values: { Sens: 4, Attack: 25, Decay: 5.5, 'LP/BP/HP': -1, Freq: 700, 'Freq Depth': 35, Reso: 2.5, Mix: 55, Level: 50 } },
-        { name: 'Bass synth', values: { Sens: 5.5, Attack: 15, Decay: 7, 'LP/BP/HP': -1, Freq: 150, 'Freq Depth': 65, Reso: 7, Mix: 100, Level: 55 } }
+        { name: 'Funk quack', values: { Sens: 35.1, Attack: 10, Decay: 356, 'LP/BP/HP': 0, Freq: 450, 'Freq Depth': 7500, Reso: 6.5, Mix: 100, Level: 0 } },
+        { name: 'Sharp squeal', values: { Sens: 43.2, Attack: 10, Decay: 258, 'LP/BP/HP': 1, Freq: 900, 'Freq Depth': 9000, Reso: 8.5, Mix: 100, Level: 0 } },
+        { name: 'Gentle opening', values: { Sens: 21.6, Attack: 25, Decay: 554, 'LP/BP/HP': -1, Freq: 700, 'Freq Depth': 3500, Reso: 2.5, Mix: 55, Level: 0 } },
+        { name: 'Bass synth', values: { Sens: 29.7, Attack: 15, Decay: 703, 'LP/BP/HP': -1, Freq: 150, 'Freq Depth': 6500, Reso: 7, Mix: 100, Level: 1.5 } }
       ],
       // ---------------------------------------------------------------- compressor
       'Legendary 87': [
@@ -13168,8 +13318,8 @@ function parseSelectedCaptureState(payload) {
       'VCA Comp': [
         { name: 'Even strum', values: { Threshold: -22, Ratio: 3, Attack: 25, Release: 200, Makeup: 3, Mix: 100 } },
         { name: 'Chicken picking', values: { Threshold: -34, Ratio: 8, Attack: 35, Release: 80, Makeup: 9, Mix: 100 } },
-        { name: 'Parallel body', values: { Threshold: -36, Ratio: 10, Attack: 3, Release: 400, Makeup: 10, Mix: 40 } },
-        { name: 'Sustainer', values: { Threshold: -40, Ratio: 10, Attack: 2, Release: 900, Makeup: 12, Mix: 100 } }
+        { name: 'Parallel body', values: { Threshold: -36, Ratio: 10, Attack: 5, Release: 400, Makeup: 10, Mix: 40 } },
+        { name: 'Sustainer', values: { Threshold: -40, Ratio: 10, Attack: 5, Release: 900, Makeup: 12, Mix: 100 } }
       ],
       // ---------------------------------------------------------------- pitch
       'Transpose': [
@@ -13222,10 +13372,10 @@ function parseSelectedCaptureState(payload) {
         { name: 'Wobble', values: { Mix: 60, Speed: 70, Depth: 90, Mode: 'CHO2', 'Sync Note': '1/4' } }
       ],
       'MX Flanger': [
-        { name: 'Soft chorus', values: { Mix: 50, Manual: 2, Width: 20, Speed: 35, Regen: 0, 'Sync Note': '1/2' } },
-        { name: 'Fast swirl', values: { Mix: 50, Manual: 5, Width: 45, Speed: 85, Regen: 3, 'Sync Note': '1/8' } },
-        { name: 'Jet plane', values: { Mix: 50, Manual: 6, Width: 90, Speed: 8, Regen: 8.5, 'Sync Note': '1/1D' } },
-        { name: 'Ray gun', values: { Mix: 60, Manual: 7, Width: 100, Speed: 75, Regen: 10, 'Sync Note': '1/4' } }
+        { name: 'Soft chorus', values: { Mix: 50, Manual: 20, Width: 20, Speed: 35, Regen: 0, 'Sync Note': '1/2' } },
+        { name: 'Fast swirl', values: { Mix: 50, Manual: 50, Width: 45, Speed: 85, Regen: 30, 'Sync Note': '1/8' } },
+        { name: 'Jet plane', values: { Mix: 50, Manual: 60, Width: 90, Speed: 8, Regen: 85, 'Sync Note': '1/1D' } },
+        { name: 'Ray gun', values: { Mix: 60, Manual: 70, Width: 100, Speed: 75, Regen: 100, 'Sync Note': '1/4' } }
       ],
       'MX Phase 95': [
         { name: 'Soft swirl', values: { Mix: 50, Speed: 15, Type: '45', Mode: 'Script', 'Sync Note': '1/1' } },
@@ -13242,27 +13392,27 @@ function parseSelectedCaptureState(payload) {
       'Tremolo': [
         { name: 'Slow pulse', values: { Rate: 2, Depth: 50, Waveform: 'Sine', Smoothing: 70, 'LFO Active': 'On', 'Sync Note': '1/4' } },
         { name: 'Fast shimmer', values: { Rate: 9, Depth: 45, Waveform: 'Sine', Smoothing: 60, 'LFO Active': 'On', 'Sync Note': '1/16' } },
-        { name: 'Slow chop', values: { Rate: 3, Depth: 100, Waveform: 'Square', 'Duty Cycle': 50, Smoothing: 10, 'LFO Active': 'On', 'Sync Note': '1/8' } },
-        { name: 'Stutter', values: { Rate: 12, Depth: 100, Waveform: 'Square', 'Duty Cycle': 30, Smoothing: 0, 'LFO Active': 'On', 'Sync Note': '1/32' } }
+        { name: 'Slow chop', values: { Rate: 3, Depth: 100, Waveform: 'Square', 'Duty Cycle': 0, Smoothing: 10, 'LFO Active': 'On', 'Sync Note': '1/8' } },
+        { name: 'Stutter', values: { Rate: 12, Depth: 100, Waveform: 'Square', 'Duty Cycle': -40, Smoothing: 0, 'LFO Active': 'On', 'Sync Note': '1/32' } }
       ],
       // ---------------------------------------------------------------- delay
       'Analog Delay': [
-        { name: 'Slapback', values: { Mix: 35, Feedback: 5, 'Delay Time': 200, 'Sync Note': '1/16', 'Mod Depth': 0, Drive: 3, 'Low Pass': 5000 } },
-        { name: 'Runaway', values: { Mix: 40, Feedback: 88, 'Delay Time': 330, 'Sync Note': '1/8', 'Mod Rate': 0.5, 'Mod Depth': 25, Drive: 7, 'Low Pass': 3000 } },
-        { name: 'Dark lead echo', values: { Mix: 22, Feedback: 35, 'Delay Time': 450, 'Sync Note': '1/4', 'Mod Rate': 0.5, 'Mod Depth': 20, Drive: 4, 'Low Pass': 2500 } },
-        { name: 'Warbly wash', values: { Mix: 45, Feedback: 65, 'Delay Time': 900, 'Sync Note': '1/2', 'Mod Rate': 1.5, 'Mod Depth': 70, Drive: 5, 'Low Pass': 2000 } }
+        { name: 'Slapback', values: { Mix: 35, Feedback: 5, 'Delay Time': 200, 'Sync Note': '1/16', 'Mod Depth': 0, Drive: 30, 'Low Pass': 5000 } },
+        { name: 'Runaway', values: { Mix: 40, Feedback: 88, 'Delay Time': 330, 'Sync Note': '1/8', 'Mod Rate': 0.5, 'Mod Depth': 25, Drive: 70, 'Low Pass': 3000 } },
+        { name: 'Dark lead echo', values: { Mix: 22, Feedback: 35, 'Delay Time': 450, 'Sync Note': '1/4', 'Mod Rate': 0.5, 'Mod Depth': 20, Drive: 40, 'Low Pass': 2500 } },
+        { name: 'Warbly wash', values: { Mix: 45, Feedback: 65, 'Delay Time': 900, 'Sync Note': '1/2', 'Mod Rate': 1.5, 'Mod Depth': 70, Drive: 50, 'Low Pass': 2000 } }
       ],
       'Digital Delay': [
         { name: 'Doubling slap', values: { Mix: 35, Feedback: 0, 'Delay Time': 90, 'Sync Note': '1/16', 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off', 'Low Pass': 12000 } },
         { name: 'Dotted eighths', values: { Mix: 35, Feedback: 35, 'Delay Time': 375, 'Sync Note': '1/8D', 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off', 'Low Pass': 9000 } },
-        { name: 'Ducked lead', values: { Mix: 30, Feedback: 40, 'Delay Time': 480, 'Sync Note': '1/4', 'Ping Pong': 'Off', 'Mod Depth': 10, 'Dyn Mode': 'Duck', 'Dyn Depth': 70, Threshold: -40, 'Low Pass': 6000 } },
+        { name: 'Ducked lead', values: { Mix: 30, Feedback: 40, 'Delay Time': 480, 'Sync Note': '1/4', 'Ping Pong': 'Off', 'Mod Depth': 10, 'Dyn Mode': 'Duck', 'Dyn Depth': 33.1, Threshold: -40, 'Low Pass': 6000 } },
         { name: 'Ping-pong wash', values: { Mix: 45, Feedback: 70, 'Delay Time': 750, 'Sync Note': '1/2', 'Ping Pong': 'On', Width: 100, 'Mod Rate': 0.6, 'Mod Depth': 30, 'Dyn Mode': 'Off', 'Low Pass': 5000 } }
       ],
       'Tape Delay': [
-        { name: 'Rockabilly slap', values: { Mix: 35, Feedback: 5, 'Delay Time': 110, 'Sync Note': '1/16', Wow: 1, Flutter: 1, Drive: 30, 'High Pass': 120, 'Low Pass': 5000 } },
-        { name: 'Rhythmic echo', values: { Mix: 30, Feedback: 40, 'Delay Time': 375, 'Sync Note': '1/8D', Wow: 2, Flutter: 2, Drive: 40, 'High Pass': 120, 'Low Pass': 4000 } },
-        { name: 'Worn tape', values: { Mix: 30, Feedback: 30, 'Delay Time': 280, 'Sync Note': '1/8', Wow: 8, Flutter: 7, Drive: 75, 'High Pass': 300, 'Low Pass': 1800 } },
-        { name: 'Ambient wash', values: { Mix: 45, Feedback: 72, 'Delay Time': 700, 'Sync Note': '1/2', Wow: 4, Flutter: 3, Drive: 50, 'High Pass': 150, 'Low Pass': 2500 } }
+        { name: 'Rockabilly slap', values: { Mix: 35, Feedback: 5, 'Delay Time': 110, 'Sync Note': '1/16', Wow: 10, Flutter: 10, Drive: 30, 'High Pass': 120, 'Low Pass': 5000 } },
+        { name: 'Rhythmic echo', values: { Mix: 30, Feedback: 40, 'Delay Time': 375, 'Sync Note': '1/8D', Wow: 20, Flutter: 20, Drive: 40, 'High Pass': 120, 'Low Pass': 4000 } },
+        { name: 'Worn tape', values: { Mix: 30, Feedback: 30, 'Delay Time': 280, 'Sync Note': '1/8', Wow: 80, Flutter: 70, Drive: 75, 'High Pass': 300, 'Low Pass': 1800 } },
+        { name: 'Ambient wash', values: { Mix: 45, Feedback: 72, 'Delay Time': 700, 'Sync Note': '1/2', Wow: 40, Flutter: 30, Drive: 50, 'High Pass': 150, 'Low Pass': 2500 } }
       ],
       'Dual Delay': [
         { name: 'Stereo slap', values: { Mix: 35, 'Delay Time L': 90, 'Delay Time R': 140, 'Sync Note L': '1/16', 'Sync Note R': '1/16D', 'Feedback L': 0, 'Feedback R': 0, 'X-Feedback': 0, 'Mod Depth': 0 } },
@@ -13296,10 +13446,10 @@ function parseSelectedCaptureState(payload) {
         { name: 'Dark infinity', values: { Mix: 50, Decay: 10, 'Pre Delay': 80, 'High Pass': 150, 'Low Pass': 2500 } }
       ],
       'Mind Hall': [
-        { name: 'Bright plate', values: { Mix: 22, Decay: 1.8, 'Pre Delay': 10, 'High Pass': 250, 'Low Pass': 11000, Damping: 15 } },
-        { name: 'Huge bright hall', values: { Mix: 45, Decay: 9, 'Pre Delay': 45, 'High Pass': 250, 'Low Pass': 9000, Damping: 25 } },
-        { name: 'Warm studio', values: { Mix: 25, Decay: 2.5, 'Pre Delay': 20, 'High Pass': 120, 'Low Pass': 3500, Damping: 75 } },
-        { name: 'Dark cathedral', values: { Mix: 45, Decay: 10, 'Pre Delay': 70, 'High Pass': 120, 'Low Pass': 2500, Damping: 85 } }
+        { name: 'Bright plate', values: { Mix: 22, Decay: 8.9, 'Pre Delay': 10, 'High Pass': 250, 'Low Pass': 11000, Damping: 15 } },
+        { name: 'Huge bright hall', values: { Mix: 45, Decay: 88.9, 'Pre Delay': 45, 'High Pass': 250, 'Low Pass': 9000, Damping: 25 } },
+        { name: 'Warm studio', values: { Mix: 25, Decay: 16.7, 'Pre Delay': 20, 'High Pass': 120, 'Low Pass': 3500, Damping: 75 } },
+        { name: 'Dark cathedral', values: { Mix: 45, Decay: 100, 'Pre Delay': 70, 'High Pass': 120, 'Low Pass': 2500, Damping: 85 } }
       ],
       'Modulated': [
         { name: 'Subtle shimmer', values: { Mix: 25, Decay: 2, 'Pre Delay': 15, 'Mod Speed': 0.4, 'Mod Depth': 25, 'High Pass': 150, 'Low Pass': 8000 } },
@@ -13338,18 +13488,80 @@ function parseSelectedCaptureState(payload) {
     const fpad = { key: null, model: '', base: [], zones: [], affected: [], lens: [0.5, 0.5], frame: 0 };
     const focusModelKey = model => String(model || '').replace(/\s*\((M|ST)\)$/, '');
     const focusHas = model => !!FOCUS_CORNERS[focusModelKey(model)];
-    const focusOwn = () => { try { return JSON.parse(localStorage.getItem(FOCUS_OWN_KEY)) || {}; } catch (e) { return {}; } };
+    const focusOwn = () => {
+      let all;
+      try { all = JSON.parse(localStorage.getItem(FOCUS_OWN_KEY)) || {}; } catch (e) { return {}; }
+      try {
+        if (!localStorage.getItem(FOCUS_OWN_QC)) {
+          localStorage.setItem(FOCUS_OWN_KEY, JSON.stringify(focusOwnToQcRanges(all)));
+          localStorage.setItem(FOCUS_OWN_QC, '1');
+        }
+      } catch (e) { /* storage unavailable */ }
+      return all;
+    };
+    // On 2026-11-27 the older models got the Nano's real ranges (MODEL_PARAM_META). An own corner keeps its values in
+    // the units shown, so one kept before is moved once from the ranges it was shown in to the real ones - by its 0-1,
+    // so it sounds as when it was kept (Chief OD1's Level 70 of 0-100 % becomes 7 of 0-10).
+    const FOCUS_OWN_QC = 'nanoFocusCornersQC';
+    const FOCUS_RANGES_BEFORE_QC = {   // [min, max, skew] as shown up to 1.19.3, the controls that changed
+      'Chief OD1': { 'Level': [0, 100] },
+      'Green 808': { 'Level': [0, 100] },
+      'Microtubes B3K': { 'Level': [0, 100] },
+      'Graphic 9': { 'HPF': [20, 800], 'LPF': [1000, 16000], 'Output': [-12, 12] },
+      'Low-High Cut': { 'Output': [-12, 12] },
+      'Parametric 3': { '1 Freq': [20, 20000], '2 Freq': [20, 20000], '3 Freq': [20, 20000], 'Output': [-12, 12] },
+      'Utility Gate': { 'Attack': [1, 1000] },
+      'Envelope Filter': { 'Sens': [0, 10], 'Attack': [1, 1000], 'Decay': [0, 10], 'Level': [0, 100], 'Freq': [20, 20000], 'Freq Depth': [0, 100], 'Reso': [1, 10] },
+      'Love Meat': { 'Attack': [1, 1000], 'Level': [0, 100] },
+      'Legendary 87': { 'Attack': [0.02, 0.8, 0.6], 'Release': [0.06, 1.1, 0.6] },
+      'Solid State Comp': { 'Threshold': [-60, 12] },
+      'VCA Comp': { 'Attack': [1, 250] },
+      'Transpose': { 'Semitones': [-12, 12] },
+      'MX Flanger': { 'Manual': [0, 10], 'Regen': [0, 10] },
+      'Tremolo': { 'Duty Cycle': [0, 100] },
+      'Analog Delay': { 'Drive': [0, 10] },
+      'Circular Delay': { 'Feedback': [0, 100], 'High Pass': [20, 800], 'Low Pass': [1000, 16000], 'Mod Rate': [0.1, 10] },
+      'Digital Delay': { 'Dyn Depth': [0, 100] },
+      'Dual Delay': { 'Dyn Depth': [0, 100] },
+      'Dual Reverse Delay': { 'Trig Threshold': [-65, -10], 'Dyn Depth': [0, 100], 'Low Pass': [1000, 16000] },
+      'Tape Delay': { 'Wow': [0, 10], 'Flutter': [0, 10] },
+      'Mind Hall': { 'Decay': [1, 10], 'Pre Delay': [1, 100] },
+      'Room': { 'Pre Delay': [1, 100] }
+    };
+    function focusOwnToQcRanges(all) {
+      for (const [model, list] of Object.entries(all || {})) {
+        const before = FOCUS_RANGES_BEFORE_QC[model];
+        let m = null;
+        for (const key of FX_SLOT_KEYS) m = m || state.blocks[key].models.find(x => focusModelKey(x.name) === model);
+        if (!before || !m) continue;
+        (Array.isArray(list) ? list : []).forEach(corner => {
+          if (!corner || !corner.values) return;
+          for (const [name, value] of Object.entries(corner.values)) {
+            const range = Object.entries(before).find(([n]) => n.toLowerCase() === name.toLowerCase());
+            const param = m.params.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if (!range || !param || typeof value !== 'number') continue;
+            const [lo, hi, skew = 1] = range[1];
+            corner.values[name] = normalizedToParamValue(param, Math.pow(clamp((value - lo) / (hi - lo), 0, 1), skew));
+          }
+        });
+      }
+      return all;
+    }
     function focusOwnSet(model, index, corner) {
       const all = focusOwn(), list = all[model] || [null, null, null, null];
       list[index] = corner;
       if (list.some(Boolean)) all[model] = list; else delete all[model];
       try { localStorage.setItem(FOCUS_OWN_KEY, JSON.stringify(all)); } catch (e) {}
     }
+    // An own build's corners from Neural DSP's presets take the place of our suggestions (user, 2026-11-27: draft C,
+    // the presets named by their names): window.NEURAL_FOCUS_CORNERS by model name, four presets chosen by character
+    // (img/neural-presets.js, private, written by the controller project's tools/gen_neural.py; null: ours stays).
+    const focusNeuralOf = model => (window.NEURAL_FOCUS_CORNERS && window.NEURAL_FOCUS_CORNERS[model]) || [];
     // The four corners of the block's model on its own controls: { name, own, values: { control index: value } }
     function focusZonesOf(block) {
-      const key = focusModelKey(block.model), own = focusOwn()[key] || [];
-      return (FOCUS_CORNERS[key] || []).map((suggested, i) => {
-        const corner = own[i] || suggested, values = {};
+      const key = focusModelKey(block.model), own = focusOwn()[key] || [], neural = focusNeuralOf(block.model);
+      return (FOCUS_CORNERS[key] || []).map((ours, i) => {
+        const corner = own[i] || neural[i] || ours, values = {};
         fxStartParams(block, corner).forEach(({ param, value }) => { values[param.index] = value; });
         return { name: corner.name, own: !!own[i], values };
       });
@@ -13490,12 +13702,13 @@ function parseSelectedCaptureState(payload) {
     function openFocusMenu(index, anchor) {
       closeFocusMenu();
       const block = state.blocks[fpad.key], key = focusModelKey(block.model), info = fxInfoOf(block.model), zone = fpad.zones[index];
-      const starts = (info && info.starts) || [], players = fxArtistsOf(block.model);
+      const starts = (info && info.starts) || [], players = fxArtistsOf(block.model), neural = focusNeuralOf(block.model)[index];
       const menu = document.createElement('div');
       menu.id = 'fpMenu';
       menu.className = 'fp-menu';
       menu.innerHTML = '<div class="h">Sound in this corner</div>' +
-        '<button data-pick="suggested" class="' + (zone.own ? '' : 'on') + '">' + escapeHTML(FOCUS_CORNERS[key][index].name) + '<small>Our suggestion</small></button>' +
+        '<button data-pick="suggested" class="' + (zone.own ? '' : 'on') + '">' + escapeHTML((neural || FOCUS_CORNERS[key][index]).name) +
+          '<small>' + (neural ? 'Neural DSP preset' : 'Our suggestion') + '</small></button>' +
         (starts.length ? '<div class="h">Starting points</div>' + starts.map((st, i) =>
           '<button data-pick="start:' + i + '" class="' + (zone.own && zone.name === st.name ? 'on' : '') + '">' + escapeHTML(st.name) + '</button>').join('') : '') +
         (players.length ? '<div class="h">Players</div>' + players.map((st, i) =>
@@ -13600,8 +13813,8 @@ function parseSelectedCaptureState(payload) {
           return '<div class="fxi-start' + (on ? ' on' : '') + '"><b>' + escapeHTML(st.name) + '</b>' +
             '<button data-i="' + i + '"' + mark + ' title="' + (on ? 'These are the current settings' : 'Set these values on the Nano (Orig on the card goes back)') + '">' +
             (on ? 'Applied' : 'Apply') + '</button>' +
-            '<span class="vals">' + escapeHTML(fxStartText(block, st.show ? { values: Object.fromEntries(st.show.map(n => [n, st.values[n]])) } : st)) +
-              (st.show && st.show.length < Object.keys(st.values).length ? (st.show.length ? ' · …' : 'As the model starts') : '') + '</span>' +
+            '<span class="vals">' + escapeHTML(fxStartText(block, st.show ? { [st.norm ? 'norm' : 'values']: Object.fromEntries(st.show.map(n => [n, (st.norm || st.values)[n]])) } : st)) +
+              (st.show && st.show.length < Object.keys(st.norm || st.values).length ? (st.show.length ? ' · …' : 'As the model starts') : '') + '</span>' +
             (st.why ? '<span class="why">' + escapeHTML(st.why) + '</span>' : '') + '</div>';
         }).join('') + '</div>' : '');
       $('fxiBody').innerHTML = '<div class="fxi-cols"><div>' +
@@ -15254,10 +15467,10 @@ function parseSelectedCaptureState(payload) {
     renderJam();
 
     // Loading line under the top bar while the editor reads from the Nano (after a short moment, so quick reads
-    // do not flicker).
+    // do not flicker). (Not for a preset list that is not locked: one shown in part stays so - nothing is loading.)
     let busyTicks = 0;
     setInterval(() => {
-      const busy = state.connected && (state.stateMode !== 'idle' || state.protocol.presetLoad || !state.protocol.metadataLoaded ||
+      const busy = state.connected && (state.stateMode !== 'idle' || state.protocol.presetLoad ||
         state.paramRefreshQueue.length > 0 || Boolean(state.pendingParamBlock) || Boolean(state.fileBusy));
       busyTicks = busy ? busyTicks + 1 : 0;
       $('syncLine').hidden = busyTicks < 2;
@@ -15603,8 +15816,10 @@ function parseSelectedCaptureState(payload) {
       // ---- the model of a block: bands with what they do and which of the Nano's parameters they move ----
       const param = (block, name) => block.params.find(p => p.name.toLowerCase() === name.toLowerCase()) || null;
       const norm = p => (p ? paramValueToNormalized(p) : 0);
-      // a range parameter's value from its travel, unrounded (the knob's steps are too coarse for a point that is dragged)
-      const valueAt = (p, n) => p.meta.min + clamp(n, 0, 1) * (p.meta.max - p.meta.min);
+      // a range parameter's value from its travel, unrounded (the knob's steps are too coarse for a point that is dragged);
+      // by the control's skew, so the travel sent is the one the point was put to (Low-High Cut's skew 0.3 sent a high
+      // pass dragged to 0.3 of the travel as 0.70)
+      const valueAt = (p, n) => p.meta.min + travelToShare(p.meta, clamp(n, 0, 1)) * (p.meta.max - p.meta.min);
       const freqRange = (model, name) => (model === 'Graphic 9' ? (name === 'HPF' ? [20, 800] : [1000, 16000]) : [20, 20000]);
 
       function eqModel(block) {

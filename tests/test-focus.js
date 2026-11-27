@@ -26,8 +26,10 @@ setTimeout(async () => {
           const meta = hit.param.meta;
           if (meta.kind === 'range' && Math.abs(hit.value - value) > 1e-6) bad.push(name + ' / ' + corner.name + ': ' + control + ' ' + value + ' becomes ' + hit.value);
           const ratio = meta.kind === 'range' && /^(Hz|ms|s)$/.test(meta.unit || '') && meta.min > 0;   // times and frequencies: by their ratio
+          const pitch = meta.kind === 'range' && meta.unit === 'Sem';   // a pitch by its semitones, an octave = 0.5 (whatever the range)
           t[hit.param.index] = meta.kind === 'enum' ? 1000 + hit.value   // a switch: another position is another sound
-            : ratio ? Math.log(hit.value / meta.min) / Math.log(meta.max / meta.min) : paramValueToNormalized(Object.assign({}, hit.param, { value: hit.value }));
+            : ratio ? Math.log(hit.value / meta.min) / Math.log(meta.max / meta.min) : pitch ? 0.5 + hit.value / 24
+            : paramValueToNormalized(Object.assign({}, hit.param, { value: hit.value }));
         }
         return t;
       });
