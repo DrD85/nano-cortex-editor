@@ -3562,7 +3562,7 @@
     const $ = id => document.getElementById(id);
 
     // Shown in the header. mac-app/build.sh checks that it matches mac-app/package.json.
-    const EDITOR_VERSION = '1.19.3';
+    const EDITOR_VERSION = '1.19.4';
     const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const CMD_KEY = IS_MAC ? '⌘' : 'Ctrl+';
     $('editorVersion').textContent = 'v' + EDITOR_VERSION;
@@ -12877,7 +12877,9 @@ function parseSelectedCaptureState(payload) {
         text: 'The lush, grainy hall of late-70s and 80s records: dense, smooth and slightly dark, it sounds "expensive" behind cleans and leads.',
         starts: [
           { name: '80s lead', values: { Mix: 25, Decay: 22.2, 'Pre Delay': 30, 'High Pass': 180, 'Low Pass': 6000, Damping: 40 } },
-          { name: 'Dark hall', values: { Mix: 30, Decay: 44.4, 'Pre Delay': 20, 'High Pass': 150, 'Low Pass': 4000, Damping: 65 } }
+          { name: 'Dark hall', values: { Mix: 30, Decay: 44.4, 'Pre Delay': 20, 'High Pass': 150, 'Low Pass': 4000, Damping: 65 } },
+          { name: '70s plate', values: { Mix: 24, Decay: 68, 'Pre Delay': 51, 'High Pass': 200, 'Low Pass': 5300, Damping: 42 },
+            why: 'Neural DSP\'s "Long" preset for the Plate reverb of the Quad Cortex: Mind Hall has the same controls and starts from the same values as that Plate, so it carries over – dense and bright, the lows cut.' }
         ],
         tips: ['Damping darkens the tail.', 'Pre Delay keeps the note clear before the reverb starts; High Pass and Low Pass keep the tail out of the mud and the fizz.']
       },
@@ -12918,7 +12920,9 @@ function parseSelectedCaptureState(payload) {
         starts: [
           { name: 'Slow bloom', values: { Mix: 35, Decay: 8, 'Pre Delay': 30, Diffusion: 80, 'E.R. Length': 60, Ducking: 0, Modulation: 30 } },
           { name: 'Ducked lead', values: { Mix: 30, Decay: 5, 'Pre Delay': 40, Diffusion: 70, Ducking: 50, Modulation: 20 }, why: 'Big when you stop, clear while you play.' },
-          { name: 'Endless pad', values: { Mix: 50, Decay: 18, 'Pre Delay': 60, Diffusion: 90, Modulation: 50, Bass: -6, Treble: -4 } }
+          { name: 'Endless pad', values: { Mix: 50, Decay: 18, 'Pre Delay': 60, Diffusion: 90, Modulation: 50, Bass: -6, Treble: -4 } },
+          { name: 'Spring tank', values: { Mix: 30, Decay: 2.75, 'Pre Delay': 35, 'High Pass': 200, 'Low Pass': 4500, 'Extra E.R.': 'Off', 'E.R. Length': 0, Diffusion: 15, Bass: -6, Treble: 0, Ducking: 0, Modulation: 20 },
+            why: 'The Nano has no spring – this comes nearest: an amp\'s long tank (Accutronics Type 4, as in Fender amps) rings 2.75–4 s, each spring delays 33–41 ms, and little below 150 Hz or above 4.5 kHz gets through. Low Diffusion and no E.R. Length keep the repeats separate and metallic instead of blooming.' }
         ],
         tips: [
           'Diffusion and E.R. Length set how slowly it blooms.',
@@ -13006,12 +13010,19 @@ function parseSelectedCaptureState(payload) {
     // Wednesday, Jack White), guitar.com (Jack White on Elephant), guitarworld.com (Jack White's gear),
     // killerrig.com (Deftones), equipboard.com (Deftones White Pony, Cameron Winter), articles.boss.info (Frusciante),
     // tonemirror.so/artists/muse (Muse), musicradar.com (Roger Mayer on Hendrix), lifestyle.jimdunlop.com (Hendrix).
+    // Added 2026-11-28 (read off board photos where they exist): musicradar.com rig-tour-deftones-642350 (Chino's 2016
+    // board), premierguitar.com rig-rundown-geese (2026 photo) and Rig Rundowns Warpaint 2017 / RHCP 2012, guitarplayer.com
+    // and guitarworld.com (Theresa Wayman 2022, her board photo; Emily Green 2026; KHDK Digital Bath review),
+    // premierguitar.com warpaint-the-new-style, note.com/ketunemikku (Frusciante: Unlimited Love, By the Way, pedal sheets).
+    // Starting points "70s plate" (Mind Hall = the QC's Plate controls) and "Spring tank" (Accutronics Type 4 specs).
     const FX_ARTIST_SOUNDS = {
       'Green 808': [
         { name: 'John Mayer: high gain', values: { Overdrive: 9, Tone: 6, Level: 5 },
           why: 'The first of his two TS10 Tube Screamers as read off a live board: Drive about 9, Tone 6, Level 5 (Guitar Chalk – its author is not sure of it).' },
         { name: 'John Mayer: low gain', values: { Overdrive: 6, Tone: 5, Level: 4.5 },
-          why: 'His second TS10, the subtler one: Drive about 6, Tone 4–6, Level 4–5 (Guitar Chalk).' }
+          why: 'His second TS10, the subtler one: Drive about 6, Tone 4–6, Level 4–5 (Guitar Chalk).' },
+        { name: 'Warpaint: 808 at 5', values: { Overdrive: 5, Tone: 5, Level: 5 },
+          why: 'Emily Kokal keeps her Ibanez TS808DX on all the time "at 5", just for a little grit in front of a very clean Roland JC-120 (Premier Guitar, 2017). Which knob "5" means is not said – here all three.' }
       ],
       'Chief BD2': [
         { name: 'John Mayer: Keeley BD-2', values: { Gain: 3, Tone: 4.5, Volume: 6.5 },
@@ -13021,7 +13032,9 @@ function parseSelectedCaptureState(payload) {
       ],
       'Chief OD1': [
         { name: 'Frusciante: SD-1', values: { Gain: 7, Level: 3 },
-          why: 'A Boss SD-1 on a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante): Level at about ten o\'clock, Tone at nine, Drive at about two. The OD-1 modelled here is its forerunner, without a tone control.' }
+          why: 'A Boss SD-1 on a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante): Level at about ten o\'clock, Tone at nine, Drive at about two. The OD-1 modelled here is its forerunner, without a tone control.' },
+        { name: 'Frusciante: SD-1 push', values: { Gain: 2, Level: 8 },
+          why: '"These Are The Ways" and "Here Ever After": a Boss SD-1 with its drive at nine to ten o\'clock, mostly pushing the Marshall; used as a booster its Level sits between three o\'clock and full (note.com/ketunemikku\'s analysis). The OD-1 modelled here is the SD-1\'s forerunner, without a tone control.' }
       ],
       'Microtubes B3K': [
         { name: 'Muse: Hysteria bass', values: { Drive: 9, Growl: 'On', Midboost: 'On', Tone: 6, Level: 5, Blend: 7 },
@@ -13035,7 +13048,11 @@ function parseSelectedCaptureState(payload) {
         { name: 'Frusciante: DS-2 rhythm', values: { Distortion: 5, Filter: 6.5, Volume: 5 },
           why: 'His main distortion is a Boss DS-2 on Turbo II; a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante) shows Level and Tone at nine o\'clock and Dist at noon. The Nano has no DS-2 – carried over to the nearest distortion: Dist as on the chart, a dark Filter for the low Tone.' },
         { name: 'Frusciante: DS-2 lead', values: { Distortion: 7, Filter: 6.5, Volume: 5 },
-          why: 'The second DS-2 on a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante): as the rhythm one, with Dist at about two o\'clock. The Nano has no DS-2 – the nearest distortion.' }
+          why: 'The second DS-2 on a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante): as the rhythm one, with Dist at about two o\'clock. The Nano has no DS-2 – the nearest distortion.' },
+        { name: 'Warpaint: DS-1 wiry', values: { Distortion: 8, Filter: 6.5, Volume: 5 },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: a Boss DS-1 with Dist at three o\'clock, Tone and Level at nine; she plays it with the bridge pickup for a "wiry" sound. The Nano has no DS-1 – the nearest distortion, carried over as the DS-2s above.' },
+        { name: 'Frusciante: Slane DS-2', values: { Distortion: 10, Filter: 1, Volume: 6.5 },
+          why: 'Slane Castle 2003: two fan readings agree on his DS-2 with Tone and Dist full up, Turbo II, Level between one and three o\'clock (a 2021 Reddit reply and D-D-Distortion.com, 2016, collected by note.com/ketunemikku) – not his confirmed setting. The nearest distortion, Filter almost open for the full Tone.' }
       ],
       'Facial Fuzz': [
         { name: 'Black Keys: thick fuzz', values: { Fuzz: 10, Volume: 5, Pickup: 'HB', 'Pickup Level': 7 },
@@ -13049,7 +13066,9 @@ function parseSelectedCaptureState(payload) {
         { name: 'Hendrix: Fuzz Face', values: { Fuzz: 10, Volume: 7, Pickup: 'Single', 'Pickup Level': 10 },
           why: 'His Fuzz Face sat between a Vox wah and the Uni-Vibe (Roger Mayer in MusicRadar; Ground Guitar on Woodstock). No knob positions are documented – ours: fuzz full up, single coils, guitar wide open.' },
         { name: 'Hendrix: cleaned up', values: { Fuzz: 10, Volume: 7.5, Pickup: 'Single', 'Pickup Level': 3.5 },
-          why: 'The same Fuzz Face with the guitar\'s volume rolled back for rhythm parts – here Pickup Level does that. Ours.' }
+          why: 'The same Fuzz Face with the guitar\'s volume rolled back for rhythm parts – here Pickup Level does that. Ours.' },
+        { name: 'Geese: Fuzz Factory', values: { Fuzz: 8, Volume: 9, Pickup: 'HB', 'Pickup Level': 10 },
+          why: 'Read off Emily Green\'s board in Premier Guitar\'s 2026 Rig Rundown photo: her Z.Vex Fuzz Factory with Drive at three o\'clock and Vol almost full (Gate at ten, Comp at four, Stab at half past three). It grew out of the Fuzz Face, but Gate, Comp and Stab have no counterpart here – it cannot sputter like hers.' }
       ],
       'Exotic Z Boost': [
         { name: 'John Mayer: clean boost', values: { Gain: 2, Bass: 5, Treble: 5.5, Volume: 7 },
@@ -13061,7 +13080,9 @@ function parseSelectedCaptureState(payload) {
       ],
       'Crying Wah': [
         { name: 'Wednesday: fixed filter', values: { Wah: 0.45 },
-          why: 'MJ Lenderman leaves a Cry Baby in one place, as a filter that brings out harmonics (Mixdown). Find the spot by ear.' }
+          why: 'MJ Lenderman leaves a Cry Baby in one place, as a filter that brings out harmonics (Mixdown). Find the spot by ear.' },
+        { name: 'Frusciante: parked wah', values: { Wah: 0.85 },
+          why: '"Don\'t Forget Me": the WH-10 left on with the treadle parked toward the treble end (John in Total Guitar, 2002, via note.com/ketunemikku). Move Wah until it sings.' }
       ],
       'Envelope Filter': [
         { name: 'John Mayer: Q-Tron funk', values: { Sens: 32.4, Attack: 10, Decay: 406, 'LP/BP/HP': 0, Freq: 400, 'Freq Depth': 7000, Reso: 6, Mix: 100, Level: 0 },
@@ -13073,13 +13094,19 @@ function parseSelectedCaptureState(payload) {
         { name: 'Geese: Compressor Plus', values: { Threshold: -28, Ratio: 4, Attack: 20, Release: 250, Makeup: 5, Mix: 70 },
           why: 'A Keeley Compressor Plus was seen on Cameron Winter\'s board (Equipboard). Settings are ours: some dry signal left in, as its blend allows.' },
         { name: 'Frusciante: Dyna Comp', values: { Threshold: -36, Ratio: 8, Attack: 5, Release: 800, Makeup: 8, Mix: 100 },
-          why: 'Two MXR Dyna Comps sit on his board (Guitar World); a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante) shows Output and Sensitivity both at about two o\'clock. Carried over to this compressor\'s controls by us: squeezed hard, slow to let go.' }
+          why: 'Two MXR Dyna Comps sit on his board (Guitar World); a fan\'s chart of his Unlimited Love tour board (r/John_Frusciante) shows Output and Sensitivity both at about two o\'clock. Carried over to this compressor\'s controls by us: squeezed hard, slow to let go.' },
+        { name: 'Warpaint: CP10 sustain', values: { Threshold: -34, Ratio: 6, Attack: 5, Release: 400, Makeup: 3, Mix: 100 },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: an Ibanez CP10 Compressor/Sustainer with Attack at the minimum, Sustain at about two o\'clock and Level at half past eight – for sustain, as she says, together with the reverb. Carried over to this compressor\'s controls by us.' },
+        { name: 'Frusciante: light comp', values: { Threshold: -20, Ratio: 2.5, Attack: 20, Release: 300, Makeup: 2, Mix: 100 },
+          why: '"One Way Traffic" and "Whatchu Thinkin\'": a Dyna Comp applied very lightly – sensitivity at nine to ten o\'clock, the output as loud as bypassed, just below where you hear it work (note.com/ketunemikku\'s analysis). Carried over to this compressor by us.' }
       ],
       'Poly Octaver': [
         { name: 'Jack White: Blue Orchid', values: { Dry: 70, Oct: 55, Sub: 80 },
           why: 'A POG with the octaves below and one above (Guitar World); players hear dry and sub loud and the octave up a little lower. The Nano has one sub octave only.' },
         { name: 'Frusciante: organ', values: { Dry: 60, Oct: 65, Sub: 40 },
-          why: 'POG octaves for an organ-like sound in the outro of "Snow (Hey Oh)" (Ground Guitar). Settings are ours.' }
+          why: 'POG octaves for an organ-like sound in the outro of "Snow (Hey Oh)" (Ground Guitar). Settings are ours.' },
+        { name: 'Warpaint: octave up', values: { Dry: 65, Oct: 75, Sub: 0 },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: a TC Electronic Sub\'n\'Up with Dry at about half past one, Up at half past two and both sub octaves at the minimum – the octave above, a little louder than the guitar.' }
       ],
       'Wham': [
         { name: 'Jack White: octave down', values: { Mix: 100, Pedal: 100, 'Heel Pitch 1': 0, 'Toe Pitch 1': -12, Blend: 0 },
@@ -13103,13 +13130,19 @@ function parseSelectedCaptureState(payload) {
         { name: 'Wednesday: CE-2', values: { Mix: 50, Rate: 30, Depth: 55, Type: 'CE2-C', Width: 60 },
           why: 'Xandy Chelmis has a Boss CE-2 on the pedal steel (Mixdown). Settings are ours.' },
         { name: 'Deftones: clean chorus', values: { Mix: 45, Rate: 25, Depth: 45, Type: 'CE2-C', Width: 100 },
-          why: 'Chino Moreno appears to use a Boss CH-1 Super Chorus in the "Digital Bath" video (Equipboard). Settings are ours: slow and wide under a clean part.' }
+          why: 'Chino Moreno appears to use a Boss CH-1 Super Chorus in the "Digital Bath" video (Equipboard). Settings are ours: slow and wide under a clean part.' },
+        { name: 'Warpaint: warble', values: { Mix: 50, Rate: 75, Depth: 100, Type: 'CE2-C', Width: 50 },
+          why: 'Emily Kokal\'s warble: an EHX Neo Clone with its depth switch on high and the rate turned up until it gets grindy, almost a vibrato (Premier Guitar Rig Rundown, 2017). The Nano has no Small Clone – the nearest analog chorus; Rate is ours.' },
+        { name: 'Klinghoffer: thick vibe', values: { Mix: 100, Rate: 50, Depth: 75, Type: 'CE1-V', Width: 50 },
+          why: 'Josh Klinghoffer\'s Boss VB-2, a "fairly noticeable thick vibrato" with distortion on "Suck My Kiss" (his tech in Premier Guitar\'s 2012 Rig Rundown). The CE-1\'s vibrato side is the nearest; settings are ours.' }
       ],
       'MX Flanger': [
         { name: 'Frusciante: Mistress', values: { Mix: 50, Manual: 40, Width: 55, Speed: 20, Regen: 40 },
           why: 'An Electric Mistress in the bridge of "Hard to Concentrate"; on his 2022 board the flanger is an MXR (Ground Guitar, Guitar World). Its photo is too small to read; settings are ours: slow and soft.' },
         { name: 'Deftones: slow flange', values: { Mix: 50, Manual: 50, Width: 70, Speed: 12, Regen: 60 },
-          why: 'The band has used a Boss BF-3 flanger (Killer Rig). Settings are ours.' }
+          why: 'The band has used a Boss BF-3 flanger (Killer Rig). Settings are ours.' },
+        { name: 'Frusciante: Place flange', values: { Mix: 50, Manual: 50, Width: 65, Speed: 25, Regen: 35 },
+          why: '"This Is the Place": an Electric Mistress with Rate at nine to ten o\'clock, Range at one to two and Color at ten to eleven (note.com/ketunemikku\'s recipe; the pedal is seen in live videos and board photos) – Rate to Speed, Range to Width, Color to Regen.' }
       ],
       'MX Phase 95': [
         { name: 'Black Keys: Tighten Up', values: { Mix: 50, Speed: 45, Type: '90', Mode: 'Block' },
@@ -13137,7 +13170,13 @@ function parseSelectedCaptureState(payload) {
         { name: 'Wednesday: Carbon Copy', values: { Mix: 28, Feedback: 35, 'Delay Time': 380, 'Mod Rate': 0.5, 'Mod Depth': 20, 'Low Pass': 3000 },
           why: 'Xandy Chelmis has an MXR Carbon Copy on the pedal steel (Mixdown). Settings are ours.' },
         { name: 'Deftones: Change', values: { Mix: 15, Feedback: 15, 'Delay Time': 400, 'Mod Depth': 10, 'Low Pass': 4000 },
-          why: 'For "Change" the delay sits low in the mix with few repeats; the band has used a Carbon Copy (Killer Rig). Settings are ours.' }
+          why: 'For "Change" the delay sits low in the mix with few repeats; the band has used a Carbon Copy (Killer Rig). Settings are ours.' },
+        { name: 'Deftones: Carbon Copy', values: { Mix: 40, Feedback: 50, 'Delay Time': 480, 'Mod Depth': 0 },
+          why: 'Read off Chino Moreno\'s 2016 board in MusicRadar\'s rig tour photo: an MXR Carbon Copy with Mix at three o\'clock, Regen at noon, Delay at three o\'clock and the modulation off – the delay he uses for most of the set. The Carbon Copy runs 20–600 ms; Mix is carried over to this model\'s scale by us.' },
+        { name: 'Deftones: faster echo', values: { Mix: 40, Feedback: 50, 'Delay Time': 410, 'Mod Depth': 0 },
+          why: 'The second Carbon Copy on the same board (MusicRadar), set "a little faster" for some of the Gore songs, as he says: Delay at about two o\'clock, Regen at noon, Mix at three o\'clock.' },
+        { name: 'Deftones: Sextape', values: { Mix: 25, Feedback: 30, 'Delay Time': 300, 'Mod Depth': 0 },
+          why: 'Chino\'s own signature delay, the KHDK Digital Bath, goes up to 400 ms; Guitar World\'s review used Delay Time at three-quarters (about 300 ms) for his chiming parts on "Sextape" and "Rosemary". Mix and Feedback are ours.' }
       ],
       'Digital Delay': [
         { name: 'Deftones: Digital Bath', values: { Mix: 15, Feedback: 25, 'Delay Time': 400, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off', 'Low Pass': 8000 },
@@ -13151,21 +13190,53 @@ function parseSelectedCaptureState(payload) {
         { name: 'Geese: DD-5', values: { Mix: 33, Feedback: 0, 'Delay Time': 135, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
           why: 'Read off Emily Green\'s Boss DD-5 in Premier Guitar\'s Rig Rundown photo: E.Level at half past one, Feedback at minimum, Time just past noon, the mode on one of the two short ranges – one slap of about 135 ms if it is the 50–200 ms range.' },
         { name: 'Muse: Starlight', values: { Mix: 30, Feedback: 25, 'Delay Time': 245, 'Sync Note': '1/8', 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
-          why: '"Starlight": the bright, delayed eighth-note figure of the verses, a Line 6 DL4 on Matt Bellamy\'s board of that time (ToneMirror, which gives no settings). Ours: an eighth note at the song\'s tempo.' }
+          why: '"Starlight": the bright, delayed eighth-note figure of the verses, a Line 6 DL4 on Matt Bellamy\'s board of that time (ToneMirror, which gives no settings). Ours: an eighth note at the song\'s tempo.' },
+        { name: 'Warpaint: DD-7 sustain', values: { Mix: 35, Feedback: 45, 'Delay Time': 130, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: a Boss DD-7 with E.Level at noon, F.Back just before noon and the time at about half past one on a short range; she and Emily Kokal keep the DD-7 "really short", only for sustain (Premier Guitar Rig Rundown, 2017). The time is our reading of that range.' },
+        { name: 'Geese: DD-5 loop', values: { Mix: 40, Feedback: 98, 'Delay Time': 60, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
+          why: 'Emily Green sets her Boss DD-5 to repeat forever at very short times and moves the time while it rings – it glitches instead of bending (Guitar World, 2026). Ours: a 60 ms loop that holds – move Delay Time, and mind the volume.' },
+        { name: 'Klinghoffer: 2 repeats', values: { Mix: 30, Feedback: 15, 'Delay Time': 350, 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
+          why: 'Josh Klinghoffer\'s Boss DD-3, "set for two clipped repeats" as his tech put it in Premier Guitar\'s 2012 Rig Rundown. The time is ours.' },
+        { name: 'Frusciante: triplet echo', values: { Mix: 45, Feedback: 45, Sync: 'On', 'Sync Note': '1/8T', 'Ping Pong': 'Off', 'Mod Depth': 0, 'Dyn Mode': 'Off' },
+          why: '"Don\'t Forget Me": John double-picks sixteenths on the top two strings while the echo comes back in triplets (his words, via note.com/ketunemikku); the analysis sets regeneration medium and the mix fairly high. Here an eighth-note triplet in the Nano\'s tempo – try 1/4T as well.' }
       ],
       'Tape Delay': [
         { name: 'Black Keys: tight slap', values: { Mix: 30, Feedback: 8, 'Delay Time': 110, Wow: 20, Flutter: 20, Drive: 40 },
-          why: 'A Fulltone Tape Echo gives Dan Auerbach "a continuous, tight slapback" (Premier Guitar). Settings are ours.' }
+          why: 'A Fulltone Tape Echo gives Dan Auerbach "a continuous, tight slapback" (Premier Guitar). Settings are ours.' },
+        { name: 'Warpaint: AD9 slap', values: { Mix: 15, Feedback: 45, 'Delay Time': 150, Wow: 0, Flutter: 0, 'Low Pass': 3000 },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: an Ibanez AD9 analog delay (10–300 ms) with Delay Time at noon, Repeat just before noon and Delay Level at nine o\'clock – a slap or a barely audible short delay to widen the tone, as she says (Guitar World, 2022). On this model because the Analog Delay starts at 200 ms.' },
+        { name: 'Frusciante: White Braids', values: { Mix: 20, Feedback: 5, 'Delay Time': 100, Wow: 10, Flutter: 10 },
+          why: '"White Braids & Pillow Chair", the outro: an MXR analog delay or a tape echo at 80–130 ms with one repeat, mixed in modestly (note.com/ketunemikku\'s analysis of Unlimited Love).' },
+        { name: 'Frusciante: Tangelo', values: { Mix: 35, Feedback: 95, 'Delay Time': 420, Wow: 20, Flutter: 20 },
+          why: '"Tangelo": acoustic guitar into a tape echo – John names a Fulltone Tube Tape Echo; at the very end the repeats are turned up until it runs away (note.com/ketunemikku). Ours: close to runaway – switch it on at the end, and mind the volume.' }
       ],
       'Hall': [
         { name: 'Frusciante: Holy Grail', values: { Mix: 35, Decay: 3.5, 'Pre Delay': 15, 'High Pass': 150, 'Low Pass': 6000 },
           why: 'An EHX Holy Grail when he wants a heavier reverb: the "Strip My Mind" solo and "Hey" (Ground Guitar). Settings are ours.' },
         { name: 'Wednesday: Holy Grail', values: { Mix: 30, Decay: 2.5, 'Pre Delay': 10, 'High Pass': 180, 'Low Pass': 5000 },
-          why: 'Xandy Chelmis has a Holy Grail on the pedal steel (Mixdown). Settings are ours.' }
+          why: 'Xandy Chelmis has a Holy Grail on the pedal steel (Mixdown). Settings are ours.' },
+        { name: 'Warpaint: Dispatch wash', values: { Mix: 45, Decay: 5, 'Pre Delay': 10, 'High Pass': 150, 'Low Pass': 6000 },
+          why: 'Read off Theresa Wayman\'s board in Guitar Player\'s 2022 photo: an EarthQuaker Dispatch Master with Reverb at about two o\'clock, Mix at three, the repeats at the minimum and a short time – almost all reverb, for wash and atmosphere, as she says (Rig Rundown, 2017). Decay and filters carried over by us.' }
       ],
       'Mind Hall': [
         { name: 'Deftones: Digital Bath', values: { Mix: 20, Decay: 13.3, 'Pre Delay': 15, 'High Pass': 200, 'Low Pass': 7000, Damping: 40 },
           why: 'A plate reverb at about 20 % mix (Guitar Chalk\'s reading of the song). Decay and filters are ours.' }
+      ],
+      'Graphic 9': [
+        { name: 'Geese: Pearl EQ', values: { '65Hz': 4, '125Hz': 3, '250Hz': 0, '500hz': 0, '1kHz': 0, '2kHz': 0, '4kHz': 3, '8kHz': 4, '16kHz': 2 },
+          why: 'Emily Green\'s Pearl PE-10 parametric EQ sits after her fuzz: she uses it to bring out the highs and the lows and leaves the mids alone (Guitar World, 2026). The amounts are ours.' }
+      ],
+      'Doubler': [
+        { name: 'Warpaint: Elephants', values: { Spread: 15, 'Dry Level': 0, 'FX Level': -6 },
+          why: 'Theresa Wayman keeps an EHX Pitch Fork in its detune mode on a low setting, nearly always on, and plays "Elephants" with it in Premier Guitar\'s 2017 Rig Rundown. The Doubler is the nearest: a second, slightly shifted voice. Settings are ours.' }
+      ],
+      'Dual Reverse Delay': [
+        { name: 'Warpaint: reverse', values: { Mix: 60, 'Delay Time L': 500, 'Delay Time R': 500, 'Feedback L': 0, 'Feedback R': 0, 'X-Feedback': 0, 'Feedback Mode': 'Reverse', 'Dyn Mode': 'Off' },
+          why: 'Theresa Wayman uses a Boss DD-6 for a reverse effect (Guitar Player, 2022); in the photo of her board its effect level is high (about four o\'clock) and the feedback at the minimum. The time is ours.' }
+      ],
+      'Room': [
+        { name: 'Frusciante: Let \'Em Cry', values: { Mix: 12, Decay: 0.4, 'Pre Delay': 5, 'High Pass': 150, 'Low Pass': 6000 },
+          why: '"Let \'Em Cry": an MXR Reverb in its Room mode with an extremely short decay, always on; two of them sit on his 2022 board (note.com/ketunemikku, from photos). Mix and filters are ours.' }
       ]
     };
     const FX_ARTIST_FOOT = 'Players\' sounds: the pedal is the one the player is documented with. Where a note says "read off", the settings come from ' +
